@@ -1,10 +1,12 @@
 // Gemini-backed answer grader (hybrid).
 // Uses Google Gemini to judge a typed answer by meaning, so a correct answer in
 // the student's own words / synonyms scores fairly. If no GEMINI_API_KEY is set,
-// or the call fails / returns bad data, it falls back to the deterministic
-// keyword grader in grade.ts — so the app never breaks and works offline too.
+// or the call fails / returns bad data, it falls back to the classical NLP
+// grader in gradeML.ts (concept coverage + TF-IDF cosine similarity) — so the
+// app never breaks and works offline too.
 
-import { gradeAnswer, type GradeResult } from './grade.js';
+import { type GradeResult } from './grade.js';
+import { gradeClassical } from './gradeML.js';
 import { geminiJSON, hasGeminiKey } from './gemini.js';
 
 const GRADE_TIMEOUT_MS = 8000;
@@ -20,13 +22,19 @@ interface GeminiParams {
 // caller/logs can tell AI vs deterministic grading apart.
 export async function gradeWithGemini(
   params: GeminiParams
-): Promise<GradeResult & { gradedBy: 'ai' | 'deterministic' }> {
+): Promise<GradeResult & { gradedBy: 'ai' | 'classical' }> {
   const { questionText, expectedAnswer, userAnswer, concepts } = params;
 
-  const fallback = (): GradeResult & { gradedBy: 'deterministic' } => ({
-    ...gradeAnswer(userAnswer, concepts),
-    gradedBy: 'deterministic',
-  });
+  const fallback = (): GradeResult & { gradedBy: 'classical' } => {
+    const g = gradeClassical(userAnswer, expectedAnswer, concepts);
+    return {
+      recallScore: g.recallScore,
+      rememberedConcepts: g.rememberedConcepts,
+      missingConcepts: g.missingConcepts,
+      feedback: g.feedback,
+      gradedBy: 'classical',
+    };
+  };
 
   // No key, or a trivial/empty answer: skip the API call entirely.
   if (!hasGeminiKey() || !userAnswer || userAnswer.trim().length < 2) return fallback();

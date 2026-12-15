@@ -472,16 +472,16 @@ export const mockRecallAttempts: RecallAttempt[] = [
 // ─── Placement Tests ──────────────────────────────────────────────────────────
 
 export const mockPlacementTests: PlacementTest[] = [
-  { id: 'pt-1', title: 'Quantitative Aptitude — Basic', category: 'aptitude', subCategory: 'Quantitative Aptitude', questionCount: 6, duration: 9, difficulty: 'easy', lastAttempted: '2026-09-20T10:00:00Z', bestScore: 67, attemptCount: 1, status: 'completed' },
-  { id: 'pt-2', title: 'Logical Reasoning — Advanced', category: 'aptitude', subCategory: 'Logical Reasoning', questionCount: 6, duration: 9, difficulty: 'hard', status: 'not-started' },
-  { id: 'pt-3', title: 'Verbal Ability — Comprehension', category: 'aptitude', subCategory: 'Verbal Ability', questionCount: 6, duration: 8, difficulty: 'medium', lastAttempted: '2026-09-22T14:00:00Z', bestScore: 67, attemptCount: 1, status: 'completed' },
-  { id: 'pt-4', title: 'DSA Fundamentals', category: 'technical', subCategory: 'DSA', questionCount: 6, duration: 9, difficulty: 'medium', lastAttempted: '2026-09-24T16:00:00Z', bestScore: 83, attemptCount: 1, status: 'completed' },
-  { id: 'pt-5', title: 'OOP & Design Patterns', category: 'technical', subCategory: 'OOP', questionCount: 6, duration: 9, difficulty: 'medium', status: 'not-started' },
-  { id: 'pt-6', title: 'DBMS & SQL', category: 'technical', subCategory: 'DBMS', questionCount: 6, duration: 9, difficulty: 'medium', lastAttempted: '2026-09-21T11:00:00Z', bestScore: 67, attemptCount: 1, status: 'completed' },
-  { id: 'pt-7', title: 'Operating Systems', category: 'technical', subCategory: 'OS', questionCount: 6, duration: 9, difficulty: 'hard', status: 'not-started' },
-  { id: 'pt-8', title: 'Computer Networks', category: 'technical', subCategory: 'Computer Networks', questionCount: 6, duration: 9, difficulty: 'medium', status: 'not-started' },
-  { id: 'pt-9', title: 'Coding — Arrays & Strings', category: 'coding', subCategory: 'Programming Problems', questionCount: 6, duration: 12, difficulty: 'medium', status: 'not-started' },
-  { id: 'pt-10', title: 'Coding — Trees & Graphs', category: 'coding', subCategory: 'DSA Problems', questionCount: 6, duration: 12, difficulty: 'hard', status: 'not-started' },
+  { id: 'pt-1', title: 'Quantitative Aptitude — Basic', category: 'aptitude', subCategory: 'Quantitative Aptitude', questionCount: 12, duration: 18, difficulty: 'easy', lastAttempted: '2026-09-20T10:00:00Z', bestScore: 67, attemptCount: 1, status: 'completed' },
+  { id: 'pt-2', title: 'Logical Reasoning — Advanced', category: 'aptitude', subCategory: 'Logical Reasoning', questionCount: 12, duration: 18, difficulty: 'hard', status: 'not-started' },
+  { id: 'pt-3', title: 'Verbal Ability — Comprehension', category: 'aptitude', subCategory: 'Verbal Ability', questionCount: 12, duration: 15, difficulty: 'medium', lastAttempted: '2026-09-22T14:00:00Z', bestScore: 67, attemptCount: 1, status: 'completed' },
+  { id: 'pt-4', title: 'DSA Fundamentals', category: 'technical', subCategory: 'DSA', questionCount: 12, duration: 18, difficulty: 'medium', lastAttempted: '2026-09-24T16:00:00Z', bestScore: 83, attemptCount: 1, status: 'completed' },
+  { id: 'pt-5', title: 'OOP & Design Patterns', category: 'technical', subCategory: 'OOP', questionCount: 12, duration: 18, difficulty: 'medium', status: 'not-started' },
+  { id: 'pt-6', title: 'DBMS & SQL', category: 'technical', subCategory: 'DBMS', questionCount: 12, duration: 18, difficulty: 'medium', lastAttempted: '2026-09-21T11:00:00Z', bestScore: 67, attemptCount: 1, status: 'completed' },
+  { id: 'pt-7', title: 'Operating Systems', category: 'technical', subCategory: 'OS', questionCount: 12, duration: 18, difficulty: 'hard', status: 'not-started' },
+  { id: 'pt-8', title: 'Computer Networks', category: 'technical', subCategory: 'Computer Networks', questionCount: 12, duration: 18, difficulty: 'medium', status: 'not-started' },
+  { id: 'pt-9', title: 'Coding — Arrays & Strings', category: 'coding', subCategory: 'Programming Problems', questionCount: 12, duration: 24, difficulty: 'medium', status: 'not-started' },
+  { id: 'pt-10', title: 'Coding — Trees & Graphs', category: 'coding', subCategory: 'DSA Problems', questionCount: 12, duration: 24, difficulty: 'hard', status: 'not-started' },
 ];
 
 // ─── Interview Questions ──────────────────────────────────────────────────────

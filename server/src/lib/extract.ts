@@ -1,8 +1,12 @@
-// Deterministic topic + question generator (no LLM).
-// Turns a learning material's raw text into a small set of topics, each with a
-// recall question and the key concepts the grader checks the answer against.
-// This is the non-AI stand-in for M3 (topic extraction) + M4 (question engine):
-// explainable keyword/frequency heuristics, no model calls.
+// Classical topic + question generator (no LLM) — the fallback when Gemini is
+// not available. Turns a learning material's raw text into a small set of
+// topics, each with recall questions and the key concepts the grader checks.
+// Candidate terms (acronyms, two-word phrases, single words) are ranked by
+// TF-IDF: term frequency in the note x inverse document frequency over the CS
+// reference corpus plus the note's own sentences, so subject-specific terms
+// ("round robin", "deadlock") beat words that appear everywhere.
+import { modelWith } from './nlp/tfidf.js';
+import { stem as nlpStem } from './nlp/text.js';
 
 export interface GenQuestion {
   type: string;
@@ -69,10 +73,12 @@ function stem(w: string): string {
   return w.toLowerCase().slice(0, 6);
 }
 
-// Count significant-word frequency across a block of text.
-function frequency(text: string): Map<string, number> {
+type Idf = (word: string) => number;
+
+// TF-IDF weight of each significant word in a block of text (TF x IDF).
+function frequency(text: string, idf: Idf = () => 1): Map<string, number> {
   const freq = new Map<string, number>();
-  for (const w of significantWords(text)) freq.set(w, (freq.get(w) ?? 0) + 1);
+  for (const w of significantWords(text)) freq.set(w, (freq.get(w) ?? 0) + idf(w));
   return freq;
 }
 
@@ -97,7 +103,9 @@ export function generateFromMaterial(title: string, content: string, category: s
   const sentences = splitSentences(content);
   const inCat = category && category !== 'Uncategorized' ? ` in ${category}` : '';
 
-  const contentFreq = frequency(content);
+  const model = modelWith(sentences);
+  const idf: Idf = (w) => model.idf(nlpStem(w));
+  const contentFreq = frequency(content, idf);
 
   // A candidate topic term: an acronym, a two-word phrase, or a single word.
   // `words` holds its lowercase components (for stem de-dup + sentence matching).
@@ -118,7 +126,7 @@ export function generateFromMaterial(title: string, content: string, category: s
   }
   for (const [phrase, count] of bigramFreq) {
     const parts = phrase.split(' ');
-    cands.push({ display: parts.map(titleCase).join(' '), words: parts, score: count * 2 + 4 });
+    cands.push({ display: parts.map(titleCase).join(' '), words: parts, score: 4 + count * (idf(parts[0]) + idf(parts[1])) });
   }
 
   // 3) Single significant words — fallback so short notes still yield topics.
@@ -147,7 +155,7 @@ export function generateFromMaterial(title: string, content: string, category: s
 
   for (const c of chosen) {
     const supportText = c.support.join(' ');
-    const supportFreq = frequency(supportText);
+    const supportFreq = frequency(supportText, idf);
     const concepts = topWords(supportFreq, 5, new Set(c.words));
     const description = c.support[0].slice(0, 180);
     const answer = c.support.slice(0, 2).join(' ').slice(0, 320);

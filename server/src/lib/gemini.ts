@@ -45,7 +45,11 @@ export async function geminiJSON(prompt: string, timeoutMs: number = DEFAULT_TIM
       await new Promise((r) => setTimeout(r, 700));
       res = await call();
     }
-    if (!res.ok) return null;
+    if (!res.ok) {
+      // Log the status only (never the key) so a fallback is explainable.
+      console.warn(`[gemini] ${geminiModel()} returned HTTP ${res.status}; using the classical fallback`);
+      return null;
+    }
 
     const data = (await res.json()) as {
       candidates?: { content?: { parts?: { text?: string }[] } }[];
@@ -53,7 +57,8 @@ export async function geminiJSON(prompt: string, timeoutMs: number = DEFAULT_TIM
     const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
     if (!text) return null;
     return JSON.parse(text);
-  } catch {
+  } catch (err) {
+    console.warn(`[gemini] request failed (${(err as Error).name}); using the classical fallback`);
     return null;
   }
 }

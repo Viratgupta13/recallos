@@ -3,7 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { gradeAnswer } from '../src/lib/grade.js';
-import { applyReview, riskFor, PLACEMENT_RISK_BOOST } from '../src/lib/scheduler.js';
+import { applyReview, riskFor } from '../src/lib/scheduler.js';
 import { generateFromMaterial } from '../src/lib/extract.js';
 import {
   loadBank,
@@ -81,18 +81,37 @@ test('scheduler: memory strength moves toward the score but is not jumpy', () =>
 
 // ─── Risk model ───────────────────────────────────────────────────────────────
 
-test('risk: weak + overdue is high, strong + not due is low', () => {
-  const now = new Date('2026-06-01T00:00:00Z');
-  assert.equal(riskFor(30, new Date(now.getTime() - 10 * DAY), now).riskLevel, 'high');
-  assert.equal(riskFor(90, new Date(now.getTime() + 5 * DAY), now).riskLevel, 'low');
+const stateAt = (now: Date, strength: number, daysSince: number, interval: number, reviews = 2) => ({
+  memoryStrength: strength,
+  lastReviewed: new Date(now.getTime() - daysSince * DAY),
+  nextReview: new Date(now.getTime() - (daysSince - interval) * DAY),
+  intervalDays: interval,
+  reviewCount: reviews,
 });
 
-test('risk: a placement weakness adds the boost and changes the advice', () => {
-  const now = new Date();
-  const base = riskFor(70, now, now);
-  const flagged = riskFor(70, now, now, true);
-  assert.equal(flagged.riskScore, base.riskScore + PLACEMENT_RISK_BOOST);
+test('risk: weak + overdue is high, strong + not due is low', () => {
+  const now = new Date('2026-06-01T00:00:00Z');
+  assert.equal(riskFor(stateAt(now, 30, 16, 6), now).riskLevel, 'high');
+  assert.equal(riskFor(stateAt(now, 90, 2, 7, 5), now).riskLevel, 'low');
+});
+
+test('risk: a placement weakness raises risk and changes the advice', () => {
+  const now = new Date('2026-06-01T00:00:00Z');
+  const s = stateAt(now, 60, 6, 6);
+  const base = riskFor(s, now);
+  const flagged = riskFor(s, now, true);
+  assert.ok(flagged.riskScore > base.riskScore, `${flagged.riskScore} <= ${base.riskScore}`);
   assert.match(flagged.recommendedAction, /mock test/);
+});
+
+test('risk: more days since review means more risk (monotonic)', () => {
+  const now = new Date('2026-06-01T00:00:00Z');
+  let prev = -1;
+  for (const days of [0, 3, 6, 12, 30, 60]) {
+    const r = riskFor(stateAt(now, 60, days, 6), now).riskScore;
+    assert.ok(r >= prev, `risk fell from ${prev} to ${r} at ${days} days`);
+    prev = r;
+  }
 });
 
 // ─── Topic generator ──────────────────────────────────────────────────────────
@@ -114,7 +133,7 @@ test('bank: every test has questions with a valid answer index and explanation',
   assert.equal(Object.keys(bank).length, 10);
   const ids = new Set<string>();
   for (const [testId, qs] of Object.entries(bank)) {
-    assert.ok(qs.length >= 5, `${testId} has only ${qs.length} questions`);
+    assert.ok(qs.length >= 12, `${testId} has only ${qs.length} questions`);
     for (const q of qs) {
       assert.ok(!ids.has(q.id), `duplicate id ${q.id}`);
       ids.add(q.id);

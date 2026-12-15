@@ -10,5 +10,5 @@
     "types": ["node"],
     "outDir": "dist"
   },
-  "include": ["src", "prisma", "test"]
+  "include": ["src", "prisma", "test", "scripts"]
 }

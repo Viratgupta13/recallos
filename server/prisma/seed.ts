@@ -6,7 +6,12 @@ import { readFileSync } from 'node:fs';
 
 const prisma = new PrismaClient();
 const J = (v: unknown) => JSON.stringify(v);
-const d = (s: string) => new Date(s);
+// The demo data was written as if "today" were 2026-09-26. Every seeded date is
+// shifted by the same amount so the demo always looks current: some topics due,
+// some at risk, recent sessions — whenever the database is seeded.
+const DEMO_TODAY = Date.parse('2026-09-26T12:00:00Z');
+const SHIFT_MS = Date.now() - DEMO_TODAY;
+const d = (s: string) => new Date(new Date(s).getTime() + SHIFT_MS);
 
 const USER_ID = 'user-1';
 
@@ -65,26 +70,26 @@ const bank: Record<string, unknown[]> = JSON.parse(
   readFileSync(new URL('../../shared/placement-bank.json', import.meta.url), 'utf8')
 );
 
-// Durations are ~1.5 min per MCQ (coding MCQs a little longer).
+// Durations are ~1.5 min per MCQ (coding MCQs 2 min).
 const placementTests = [
-  { id: 'pt-1', title: 'Quantitative Aptitude — Basic', category: 'aptitude', subCategory: 'Quantitative Aptitude', duration: 9, difficulty: 'easy' },
-  { id: 'pt-2', title: 'Logical Reasoning — Advanced', category: 'aptitude', subCategory: 'Logical Reasoning', duration: 9, difficulty: 'hard' },
-  { id: 'pt-3', title: 'Verbal Ability — Comprehension', category: 'aptitude', subCategory: 'Verbal Ability', duration: 8, difficulty: 'medium' },
-  { id: 'pt-4', title: 'DSA Fundamentals', category: 'technical', subCategory: 'DSA', duration: 9, difficulty: 'medium' },
-  { id: 'pt-5', title: 'OOP & Design Patterns', category: 'technical', subCategory: 'OOP', duration: 9, difficulty: 'medium' },
-  { id: 'pt-6', title: 'DBMS & SQL', category: 'technical', subCategory: 'DBMS', duration: 9, difficulty: 'medium' },
-  { id: 'pt-7', title: 'Operating Systems', category: 'technical', subCategory: 'OS', duration: 9, difficulty: 'hard' },
-  { id: 'pt-8', title: 'Computer Networks', category: 'technical', subCategory: 'Computer Networks', duration: 9, difficulty: 'medium' },
-  { id: 'pt-9', title: 'Coding — Arrays & Strings', category: 'coding', subCategory: 'Programming Problems', duration: 12, difficulty: 'medium' },
-  { id: 'pt-10', title: 'Coding — Trees & Graphs', category: 'coding', subCategory: 'DSA Problems', duration: 12, difficulty: 'hard' },
+  { id: 'pt-1', title: 'Quantitative Aptitude — Basic', category: 'aptitude', subCategory: 'Quantitative Aptitude', duration: 18, difficulty: 'easy' },
+  { id: 'pt-2', title: 'Logical Reasoning — Advanced', category: 'aptitude', subCategory: 'Logical Reasoning', duration: 18, difficulty: 'hard' },
+  { id: 'pt-3', title: 'Verbal Ability — Comprehension', category: 'aptitude', subCategory: 'Verbal Ability', duration: 15, difficulty: 'medium' },
+  { id: 'pt-4', title: 'DSA Fundamentals', category: 'technical', subCategory: 'DSA', duration: 18, difficulty: 'medium' },
+  { id: 'pt-5', title: 'OOP & Design Patterns', category: 'technical', subCategory: 'OOP', duration: 18, difficulty: 'medium' },
+  { id: 'pt-6', title: 'DBMS & SQL', category: 'technical', subCategory: 'DBMS', duration: 18, difficulty: 'medium' },
+  { id: 'pt-7', title: 'Operating Systems', category: 'technical', subCategory: 'OS', duration: 18, difficulty: 'hard' },
+  { id: 'pt-8', title: 'Computer Networks', category: 'technical', subCategory: 'Computer Networks', duration: 18, difficulty: 'medium' },
+  { id: 'pt-9', title: 'Coding — Arrays & Strings', category: 'coding', subCategory: 'Programming Problems', duration: 24, difficulty: 'medium' },
+  { id: 'pt-10', title: 'Coding — Trees & Graphs', category: 'coding', subCategory: 'DSA Problems', duration: 24, difficulty: 'hard' },
 ];
 
 // Past attempts for the demo user so the placement page shows progress.
 const placementAttempts = [
-  { testId: 'pt-1', score: 67, correct: 4, total: 6, createdAt: '2026-09-20T10:00:00Z' },
-  { testId: 'pt-3', score: 67, correct: 4, total: 6, createdAt: '2026-09-22T14:00:00Z' },
-  { testId: 'pt-4', score: 83, correct: 5, total: 6, createdAt: '2026-09-24T16:00:00Z' },
-  { testId: 'pt-6', score: 67, correct: 4, total: 6, createdAt: '2026-09-21T11:00:00Z' },
+  { testId: 'pt-1', score: 67, correct: 8, total: 12, createdAt: '2026-09-20T10:00:00Z' },
+  { testId: 'pt-3', score: 67, correct: 8, total: 12, createdAt: '2026-09-22T14:00:00Z' },
+  { testId: 'pt-4', score: 83, correct: 10, total: 12, createdAt: '2026-09-24T16:00:00Z' },
+  { testId: 'pt-6', score: 67, correct: 8, total: 12, createdAt: '2026-09-21T11:00:00Z' },
 ];
 
 const interviewQuestions = [

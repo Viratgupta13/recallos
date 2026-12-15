@@ -7,7 +7,8 @@ questions — backed by a real API with an SM-2 spaced-repetition scheduler.
 > Status: in progress. The React frontend and a real Node/Express + SQLite backend run
 > end-to-end, including placement mock tests that feed weak topics back into revision.
 > Topic extraction, question generation and answer grading use Google Gemini when a key is
-> set and fall back to deterministic logic otherwise. Not deployed yet.
+> set and fall back to a classical NLP/ML layer (TF-IDF, cosine similarity, logistic
+> regression) otherwise. Not deployed yet.
 
 ## Features
 
@@ -16,16 +17,19 @@ questions — backed by a real API with an SM-2 spaced-repetition scheduler.
   extracted in the browser).
 - **Topic & question generation** — notes are turned into topics, each with recall
   questions and key concepts. Uses Gemini when `GEMINI_API_KEY` is set; otherwise
-  deterministic keyword/phrase extraction.
+  TF-IDF keyphrase extraction. Notes filed under a generic category ("Other", "Java"...)
+  are mapped onto a CS subject by cosine similarity, so they line up with placement tests.
 - **Revision engine** — a daily plan of the topics that are actually due, by forgetting risk.
 - **Answer evaluation** — typed answers are scored with "remembered" vs "missing" concepts:
-  by meaning with Gemini, or by keyword/stem concept coverage without it.
+  by meaning with Gemini, or without it by 65% concept coverage (stemmed) + 35% TF-IDF
+  cosine similarity to the model answer, so paraphrases still earn credit.
 - **Memory & scheduler** — an SM-2 scheduler updates each topic's memory strength and
   next-review date after every attempt.
-- **Forgetting radar** — per-topic risk (low / medium / high) from memory strength and how
-  overdue the review is.
-- **Placement mock tests** — 10 timed MCQ tests (aptitude, DSA, OOP, DBMS, OS, networks,
-  coding) with per-subject scores and an answer review. Every wrong answer is mapped onto
+- **Forgetting radar** — per-topic risk (low / medium / high) = a logistic-regression
+  model's probability that the topic is forgotten, from memory strength, time since review,
+  how overdue it is, review count and mock-test weakness.
+- **Placement mock tests** — 10 timed MCQ tests, 120 questions (aptitude, DSA, OOP, DBMS,
+  OS, networks, coding) with per-subject scores and an answer review. Every wrong answer is mapped onto
   the student's own topics; those topics lose memory strength, become due now, and are
   flagged so they jump to the top of today's revision and the forgetting radar.
 - **Dashboard & analytics** — knowledge health, due count, average recall, streak, recall
@@ -37,11 +41,29 @@ questions — backed by a real API with an SM-2 spaced-repetition scheduler.
 React Hook Form + Zod, Recharts, pdf.js.
 
 **Backend:** Node.js, Express, TypeScript, Prisma ORM, SQLite, JWT, bcrypt, optional
-Google Gemini. The SM-2 scheduler, risk model, fallback grader and placement engine are
-hand-written. Unit tests use Node's built-in test runner.
+Google Gemini. The SM-2 scheduler, placement engine and classical NLP/ML layer are
+hand-written (no ML libraries). Unit tests use Node's built-in test runner.
 
-**Planned:** classical NLP/ML layer (TF-IDF topic extraction, CS-subject mapping,
-cosine-similarity grading, logistic-regression risk), Postgres, and deployment.
+**Testing:** Vitest + Testing Library (frontend), `node:test` (backend).
+
+**Planned:** Postgres and deployment.
+
+## Classical NLP / ML layer
+
+Used whenever Gemini is not configured or fails, so the app works offline.
+
+| Job | Method | Code |
+| --- | --- | --- |
+| Text preprocessing | tokenizing, stop words, suffix-stripping stemmer | `server/src/lib/nlp/text.ts` |
+| Topic extraction | TF-IDF ranking of acronyms, two-word phrases and words; IDF over a CS reference corpus + the note's sentences | `server/src/lib/extract.ts` |
+| Subject mapping | cosine similarity of TF-IDF vectors against six subject profiles (DSA, OOP, DBMS, OS, CN, React) | `server/src/lib/nlp/subjects.ts` |
+| Answer grading | concept coverage + cosine similarity to the model answer | `server/src/lib/gradeML.ts` |
+| Forgetting risk | logistic regression (gradient descent, L2) | `server/src/lib/riskModel.ts` |
+
+The risk model has no real review history to learn from yet, so it is trained on 3,000
+reviews simulated from an exponential forgetting curve (seeded, deterministic). On 2,000
+held-out simulated reviews it reaches about 81% accuracy (AUC 0.86). Print the weights and
+scores with `cd server && npm run model:report`.
 
 ## Run it locally
 
@@ -68,14 +90,16 @@ npm run dev     # http://localhost:5173
 Demo login: `aryan@example.com` / `password123`.
 
 Optional: put a free Gemini key in `server/.env` (`GEMINI_API_KEY`) for AI extraction and
-grading. Without it everything still works with the deterministic fallback.
+grading. Without it everything still works with the classical NLP/ML layer.
 
 **Tests and checks**
 
 ```bash
-cd server && npm test        # grader, scheduler, risk model, placement engine
-cd server && npm run db:reset  # wipe and reseed the local database
-npm run lint && npm run build  # frontend lint + type-check + production build
+cd server && npm test           # 35 tests: NLP/ML layer, scheduler, placement engine
+cd server && npm run model:report  # risk-model weights + held-out accuracy
+cd server && npm run db:reset   # wipe and reseed the local database (dates move to today)
+npm test                        # 12 frontend tests (Vitest, mock mode)
+npm run lint && npm run build   # frontend lint + type-check + production build
 ```
 
 > Remove `.env.local` (or leave `VITE_API_BASE_URL` empty) to run the frontend on built-in
@@ -87,8 +111,10 @@ npm run lint && npm run build  # frontend lint + type-check + production build
 src/        React app (pages, components, services, stores, types)
 server/     Express + Prisma API
   src/routes/     one router per domain (auth, materials, revision, recall, ...)
-  src/lib/        grader, SM-2 scheduler, topic/question generator, placement engine
+  src/lib/        graders, SM-2 scheduler, risk model, topic generator, placement engine
+  src/lib/nlp/    stemmer, TF-IDF, subject profiles + mapping
   prisma/         schema + seed
+  scripts/        model report
   test/           unit tests
 shared/     placement question bank (used by the API and the frontend mock mode)
 ```

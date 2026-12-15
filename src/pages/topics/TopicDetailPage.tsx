@@ -20,6 +20,7 @@ export default function TopicDetailPage() {
   const [topic, setTopic] = useState<Topic | null>(null);
   const [memory, setMemory] = useState<MemoryState | null>(null);
   const [risk, setRisk] = useState<RiskAssessment | null>(null);
+  const [topicNames, setTopicNames] = useState<Record<string, string>>({});
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
@@ -31,9 +32,11 @@ export default function TopicDetailPage() {
         const [t, m, r] = await Promise.all([
           topicService.getById(id),
           memoryService.getByTopicId(id).catch(() => null),
-          forgettingService.getRadar().then(rs => rs.find(r => r.topicId === id) ?? null),
+          forgettingService.getRadar(),
         ]);
-        setTopic(t); setMemory(m); setRisk(r);
+        setTopic(t); setMemory(m);
+        setRisk(r.find(x => x.topicId === id) ?? null);
+        setTopicNames(Object.fromEntries(r.map(x => [x.topicId, x.topicName])));
       } catch { setError('Failed to load topic.'); }
       finally { setLoading(false); }
     };
@@ -150,7 +153,7 @@ export default function TopicDetailPage() {
               <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
                 {topic.relatedTopics.slice(0, 3).map(rt => (
                   <button key={rt} onClick={() => navigate(`/topics/${rt}`)} className="btn btn-ghost btn-sm" style={{ justifyContent: 'flex-start' }}>
-                    <LinkIcon size={12} /> View topic
+                    <LinkIcon size={12} /> {topicNames[rt] ?? 'View topic'}
                   </button>
                 ))}
               </div>

@@ -1,4 +1,5 @@
-// Deterministic recall grader (no LLM).
+// Keyword recall grader (no LLM) — the simplest fallback, kept for comparison
+// and tests. The app grades with gradeAI.ts -> gradeML.ts (classical NLP).
 // Scores a typed answer by how many of the question's key concepts it covers,
 // using keyword overlap, and returns remembered/missing concepts + feedback.
 
@@ -74,18 +75,19 @@ export function gradeAnswer(userAnswer: string, concepts: string[]): GradeResult
 
   score = Math.max(0, Math.min(100, score));
 
-  let feedback: string;
-  if (score >= 85) {
-    feedback = 'Excellent recall! Your answer covers the key concepts clearly and in depth.';
-  } else if (score >= 65) {
-    feedback = missing.length
+  return { recallScore: score, rememberedConcepts: remembered, missingConcepts: missing, feedback: feedbackFor(score, missing) };
+}
+
+// Shared feedback text for the keyword and classical graders.
+export function feedbackFor(score: number, missing: string[]): string {
+  if (score >= 85) return 'Excellent recall! Your answer covers the key concepts clearly and in depth.';
+  if (score >= 65) {
+    return missing.length
       ? `Good effort! You covered the main ideas. To go further, work in: ${missing.join(', ')}.`
       : 'Good effort! Your answer covers the main ideas well.';
-  } else if (score >= 35) {
-    feedback = `Partial recall. You touched on some points but missed: ${missing.join(', ')}. Review these and try again.`;
-  } else {
-    feedback = `Your answer shows limited recall of this topic. Focus your revision on: ${missing.join(', ') || 'the core concepts'}.`;
   }
-
-  return { recallScore: score, rememberedConcepts: remembered, missingConcepts: missing, feedback };
+  if (score >= 35) {
+    return `Partial recall. You touched on some points but missed: ${missing.join(', ')}. Review these and try again.`;
+  }
+  return `Your answer shows limited recall of this topic. Focus your revision on: ${missing.join(', ') || 'the core concepts'}.`;
 }

@@ -22,7 +22,7 @@ async function dueTopicSummaries(userId: string) {
 
   const enriched = states.map((s) => {
     const flagged = isPlacementFlagActive(s.placementFlaggedAt, now);
-    const risk = riskFor(s.memoryStrength, s.nextReview, now, flagged);
+    const risk = riskFor(s, now, flagged);
     return {
       id: s.topicId,
       name: s.topic.name,

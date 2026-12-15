@@ -17,7 +17,7 @@ forgettingRouter.get('/', async (req: AuthedRequest, res) => {
   const now = new Date();
   const assessments = states.map((s) => {
     const flagged = isPlacementFlagActive(s.placementFlaggedAt, now);
-    const { riskScore, riskLevel, recommendedAction } = riskFor(s.memoryStrength, s.nextReview, now, flagged);
+    const { riskScore, riskLevel, recommendedAction } = riskFor(s, now, flagged);
     return {
       topicId: s.topicId,
       topicName: s.topic.name,

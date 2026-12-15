@@ -1,4 +1,5 @@
-// Spaced-repetition scheduler (SM-2 style) and forgetting-risk model.
+// Spaced-repetition scheduler (SM-2 style) and forgetting-risk levels.
+import { forgetProbability } from './riskModel.js';
 // Drives memoryStrength, nextReview and risk levels from recall scores.
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -66,28 +67,33 @@ export function applyReview(prev: MemoryLike, recallScore: number, now = new Dat
 export type RiskLevel = 'high' | 'medium' | 'low';
 
 export interface RiskInfo {
-  riskScore: number;
+  riskScore: number; // 0-100 = model's probability (%) the topic is forgotten
   riskLevel: RiskLevel;
   recommendedAction: string;
 }
 
-// Extra risk for a topic a recent placement (mock) test showed is weak.
-export const PLACEMENT_RISK_BOOST = 20;
+export interface RiskState {
+  memoryStrength: number;
+  nextReview: Date | string;
+  lastReviewed?: Date | string | null;
+  intervalDays?: number | null;
+  reviewCount?: number | null;
+}
 
-// Forgetting risk from current strength and how overdue the next review is.
-// `placementWeak` adds a boost so mock-test weaknesses rise to the top.
-export function riskFor(memoryStrength: number, nextReview: Date, now = new Date(), placementWeak = false): RiskInfo {
-  const overdueDays = Math.max(0, (now.getTime() - new Date(nextReview).getTime()) / DAY_MS);
-  const riskScore = clamp(
-    (100 - memoryStrength) * 0.75 + Math.min(overdueDays, 14) * 2.5 * 0.7 + (placementWeak ? PLACEMENT_RISK_BOOST : 0)
-  );
+export const HIGH_RISK = 60;
+export const MEDIUM_RISK = 30;
+
+// Forgetting risk from the logistic-regression model in riskModel.ts.
+// `placementWeak` is a model feature: a recent mock test showed this topic is weak.
+export function riskFor(state: RiskState, now = new Date(), placementWeak = false): RiskInfo {
+  const riskScore = Math.round(forgetProbability(state, now, placementWeak) * 100);
 
   let riskLevel: RiskLevel;
   let recommendedAction: string;
-  if (riskScore >= 65) {
+  if (riskScore >= HIGH_RISK) {
     riskLevel = 'high';
-    recommendedAction = 'Revise immediately — memory critically low';
-  } else if (riskScore >= 38) {
+    recommendedAction = 'Revise immediately — likely forgotten';
+  } else if (riskScore >= MEDIUM_RISK) {
     riskLevel = 'medium';
     recommendedAction = 'Schedule revision within 2 days';
   } else {

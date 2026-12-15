@@ -11,7 +11,8 @@
     "setup": "prisma generate && prisma db push && tsx prisma/seed.ts",
     "test": "tsx --test test/*.test.ts",
     "typecheck": "tsc --noEmit",
-    "db:reset": "prisma db push --force-reset && tsx prisma/seed.ts"
+    "db:reset": "prisma db push --force-reset && tsx prisma/seed.ts",
+    "model:report": "tsx scripts/model-report.ts"
   },
   "dependencies": {
     "@prisma/client": "^6.1.0",

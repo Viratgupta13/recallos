@@ -3,6 +3,7 @@ import { prisma } from '../prisma.js';
 import { requireAuth, type AuthedRequest } from '../auth.js';
 import { toMaterial, toJson } from '../lib/serialize.js';
 import { generateWithGemini } from '../lib/extractAI.js';
+import { classifySubject, isGenericCategory } from '../lib/nlp/subjects.js';
 
 export const materialsRouter = Router();
 materialsRouter.use(requireAuth);
@@ -85,12 +86,20 @@ materialsRouter.post('/:id/extract-topics', async (req: AuthedRequest, res) => {
   const generated = await generateWithGemini(m.title, m.content, m.category);
   const now = new Date();
 
+  // Subject mapping: topics from notes filed under a generic category ("Other",
+  // "Java", ...) are mapped onto a CS subject by TF-IDF cosine similarity, so
+  // they line up with placement tests and subject filters.
+  const remap = isGenericCategory(m.category);
+
   for (const gt of generated) {
+    const category = remap
+      ? classifySubject(`${gt.name} ${gt.description} ${gt.keywords.join(' ')}`).subject ?? m.category
+      : m.category;
     const topic = await prisma.topic.create({
       data: {
         userId: req.userId!,
         name: gt.name,
-        category: m.category,
+        category,
         keywords: toJson(gt.keywords),
         description: gt.description,
         sourceMaterialId: m.id,
