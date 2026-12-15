@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useAsyncData } from '@/lib/useAsyncData';
 import { History } from 'lucide-react';
 import { AppShell } from '@/components/layout/AppShell';
 import { PageHeader } from '@/components/ui/PageHeader';
@@ -10,28 +10,17 @@ import { topicService } from '@/services/topicService';
 import type { RevisionSession, Topic } from '@/types';
 import { formatDate } from '@/lib/utils';
 
+const loadHistory = () => Promise.all([revisionService.getHistory(), topicService.getAll()]);
+
 export default function RevisionHistoryPage() {
-  const [sessions, setSessions] = useState<RevisionSession[]>([]);
-  const [topics, setTopics] = useState<Topic[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
-
-  const load = async () => {
-    setLoading(true); setError('');
-    try {
-      const [s, t] = await Promise.all([revisionService.getHistory(), topicService.getAll()]);
-      setSessions(s); setTopics(t);
-    } catch { setError('Failed to load revision history.'); }
-    finally { setLoading(false); }
-  };
-
-  useEffect(() => { void load(); }, []);
+  const { data, loading, error, reload } = useAsyncData(loadHistory, 'Failed to load revision history.');
+  const [sessions, topics]: [RevisionSession[], Topic[]] = data ?? [[], []];
 
   const getTopicNames = (ids: string[]) => ids.map(id => topics.find(t => t.id === id)?.name ?? '').filter(Boolean).join(', ');
 
   const recallColor = (v: number) => v >= 80 ? 'var(--color-success)' : v >= 60 ? 'var(--color-warning)' : 'var(--color-danger)';
 
-  if (error) return <AppShell title="Revision History"><ErrorState message={error} onRetry={load} /></AppShell>;
+  if (error) return <AppShell title="Revision History"><ErrorState message={error} onRetry={reload} /></AppShell>;
 
   return (
     <AppShell title="Revision History" breadcrumb="Recall">

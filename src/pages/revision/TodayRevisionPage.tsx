@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
+import { useAsyncData } from '@/lib/useAsyncData';
 import { useNavigate } from 'react-router-dom';
 import { Play, Clock, CalendarClock, AlertTriangle } from 'lucide-react';
 import { AppShell } from '@/components/layout/AppShell';
@@ -9,24 +10,15 @@ import { ErrorState } from '@/components/ui/ErrorState';
 import { StatCardSkeleton } from '@/components/ui/LoadingSkeleton';
 import { revisionService } from '@/services/revisionService';
 import { useRevisionStore } from '@/stores/revisionStore';
-import type { TodayRevision } from '@/types';
 
 export default function TodayRevisionPage() {
   const navigate = useNavigate();
   const { setSession } = useRevisionStore();
-  const [today, setToday] = useState<TodayRevision | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
+  const { data: today, loading, error: loadError, reload } = useAsyncData(revisionService.getToday, 'Failed to load revision data.');
+  const [startError, setStartError] = useState('');
   const [starting, setStarting] = useState(false);
-
-  const load = async () => {
-    setLoading(true); setError('');
-    try { setToday(await revisionService.getToday()); }
-    catch { setError('Failed to load revision data.'); }
-    finally { setLoading(false); }
-  };
-
-  useEffect(() => { void load(); }, []);
+  const error = loadError || startError;
+  const retry = () => { setStartError(''); reload(); };
 
   const handleStart = async () => {
     setStarting(true);
@@ -34,10 +26,10 @@ export default function TodayRevisionPage() {
       const session = await revisionService.startSession();
       setSession(session);
       navigate('/revision/session');
-    } catch { setError('Failed to start revision session.'); setStarting(false); }
+    } catch { setStartError('Failed to start revision session.'); setStarting(false); }
   };
 
-  if (error) return <AppShell title="Today's Revision"><ErrorState message={error} onRetry={load} /></AppShell>;
+  if (error) return <AppShell title="Today's Revision"><ErrorState message={error} onRetry={retry} /></AppShell>;
 
   return (
     <AppShell title="Today's Revision" breadcrumb="Recall">
@@ -105,7 +97,14 @@ export default function TodayRevisionPage() {
                 {today.dueTopics.map(t => (
                   <div key={t.id} style={{ display: 'flex', alignItems: 'center', gap: 14, padding: '10px 12px', background: 'var(--color-surface-alt)', borderRadius: 'var(--radius-md)' }}>
                     <div style={{ flex: 1 }}>
-                      <div style={{ fontWeight: 500, fontSize: '0.875rem', marginBottom: 2 }}>{t.name}</div>
+                      <div style={{ fontWeight: 500, fontSize: '0.875rem', marginBottom: 2, display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                        {t.name}
+                        {t.flaggedByPlacement && (
+                          <span className="badge" style={{ background: 'var(--color-accent-soft)', color: 'var(--color-accent)', fontSize: '0.65rem' }}>
+                            Weak in mock test
+                          </span>
+                        )}
+                      </div>
                       <div style={{ fontSize: '0.75rem', color: 'var(--color-text-secondary)' }}>{t.category} · {t.questionCount} questions</div>
                     </div>
                     <div style={{ width: 120 }}>

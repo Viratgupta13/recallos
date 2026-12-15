@@ -2,6 +2,7 @@
 // Demo login: aryan@example.com / password123
 import { PrismaClient } from '@prisma/client';
 import bcrypt from 'bcryptjs';
+import { readFileSync } from 'node:fs';
 
 const prisma = new PrismaClient();
 const J = (v: unknown) => JSON.stringify(v);
@@ -59,17 +60,31 @@ const memory = [
   { topicId: 'topic-11', memoryStrength: 91, confidence: 93, difficulty: 'medium', reviewCount: 10, intervalDays: 8, lastReviewed: '2026-09-25T10:00:00Z', nextReview: '2026-10-03T10:00:00Z' },
 ];
 
+// Mock-test questions live in /shared so the frontend mock mode uses the same bank.
+const bank: Record<string, unknown[]> = JSON.parse(
+  readFileSync(new URL('../../shared/placement-bank.json', import.meta.url), 'utf8')
+);
+
+// Durations are ~1.5 min per MCQ (coding MCQs a little longer).
 const placementTests = [
-  { title: 'Quantitative Aptitude — Basic', category: 'aptitude', subCategory: 'Quantitative Aptitude', questionCount: 25, duration: 30, difficulty: 'easy', lastAttempted: '2026-09-20T10:00:00Z', bestScore: 72, status: 'completed' },
-  { title: 'Logical Reasoning — Advanced', category: 'aptitude', subCategory: 'Logical Reasoning', questionCount: 20, duration: 25, difficulty: 'hard', status: 'not-started' },
-  { title: 'Verbal Ability — Comprehension', category: 'aptitude', subCategory: 'Verbal Ability', questionCount: 30, duration: 35, difficulty: 'medium', lastAttempted: '2026-09-22T14:00:00Z', bestScore: 68, status: 'completed' },
-  { title: 'DSA Fundamentals', category: 'technical', subCategory: 'DSA', questionCount: 30, duration: 40, difficulty: 'medium', lastAttempted: '2026-09-24T16:00:00Z', bestScore: 80, status: 'completed' },
-  { title: 'OOP & Design Patterns', category: 'technical', subCategory: 'OOP', questionCount: 25, duration: 30, difficulty: 'medium', status: 'not-started' },
-  { title: 'DBMS & SQL', category: 'technical', subCategory: 'DBMS', questionCount: 25, duration: 30, difficulty: 'medium', lastAttempted: '2026-09-21T11:00:00Z', bestScore: 74, status: 'completed' },
-  { title: 'Operating Systems', category: 'technical', subCategory: 'OS', questionCount: 25, duration: 30, difficulty: 'hard', status: 'not-started' },
-  { title: 'Computer Networks', category: 'technical', subCategory: 'Computer Networks', questionCount: 25, duration: 30, difficulty: 'medium', status: 'in-progress' },
-  { title: 'Coding — Arrays & Strings', category: 'coding', subCategory: 'Programming Problems', questionCount: 5, duration: 60, difficulty: 'medium', status: 'not-started' },
-  { title: 'Coding — Trees & Graphs', category: 'coding', subCategory: 'DSA Problems', questionCount: 5, duration: 60, difficulty: 'hard', status: 'not-started' },
+  { id: 'pt-1', title: 'Quantitative Aptitude — Basic', category: 'aptitude', subCategory: 'Quantitative Aptitude', duration: 9, difficulty: 'easy' },
+  { id: 'pt-2', title: 'Logical Reasoning — Advanced', category: 'aptitude', subCategory: 'Logical Reasoning', duration: 9, difficulty: 'hard' },
+  { id: 'pt-3', title: 'Verbal Ability — Comprehension', category: 'aptitude', subCategory: 'Verbal Ability', duration: 8, difficulty: 'medium' },
+  { id: 'pt-4', title: 'DSA Fundamentals', category: 'technical', subCategory: 'DSA', duration: 9, difficulty: 'medium' },
+  { id: 'pt-5', title: 'OOP & Design Patterns', category: 'technical', subCategory: 'OOP', duration: 9, difficulty: 'medium' },
+  { id: 'pt-6', title: 'DBMS & SQL', category: 'technical', subCategory: 'DBMS', duration: 9, difficulty: 'medium' },
+  { id: 'pt-7', title: 'Operating Systems', category: 'technical', subCategory: 'OS', duration: 9, difficulty: 'hard' },
+  { id: 'pt-8', title: 'Computer Networks', category: 'technical', subCategory: 'Computer Networks', duration: 9, difficulty: 'medium' },
+  { id: 'pt-9', title: 'Coding — Arrays & Strings', category: 'coding', subCategory: 'Programming Problems', duration: 12, difficulty: 'medium' },
+  { id: 'pt-10', title: 'Coding — Trees & Graphs', category: 'coding', subCategory: 'DSA Problems', duration: 12, difficulty: 'hard' },
+];
+
+// Past attempts for the demo user so the placement page shows progress.
+const placementAttempts = [
+  { testId: 'pt-1', score: 67, correct: 4, total: 6, createdAt: '2026-09-20T10:00:00Z' },
+  { testId: 'pt-3', score: 67, correct: 4, total: 6, createdAt: '2026-09-22T14:00:00Z' },
+  { testId: 'pt-4', score: 83, correct: 5, total: 6, createdAt: '2026-09-24T16:00:00Z' },
+  { testId: 'pt-6', score: 67, correct: 4, total: 6, createdAt: '2026-09-21T11:00:00Z' },
 ];
 
 const interviewQuestions = [
@@ -104,6 +119,7 @@ async function main() {
   await prisma.question.deleteMany();
   await prisma.topic.deleteMany();
   await prisma.learningMaterial.deleteMany();
+  await prisma.placementAttempt.deleteMany();
   await prisma.placementTest.deleteMany();
   await prisma.interviewQuestion.deleteMany();
   await prisma.user.deleteMany();
@@ -180,10 +196,13 @@ async function main() {
 
   await prisma.placementTest.createMany({
     data: placementTests.map((p, i) => ({
-      title: p.title, category: p.category, subCategory: p.subCategory, questionCount: p.questionCount,
-      duration: p.duration, difficulty: p.difficulty, lastAttempted: p.lastAttempted ? d(p.lastAttempted) : null,
-      bestScore: p.bestScore ?? null, status: p.status, order: i,
+      id: p.id, title: p.title, category: p.category, subCategory: p.subCategory,
+      questionCount: bank[p.id]?.length ?? 0, duration: p.duration, difficulty: p.difficulty, order: i,
     })),
+  });
+
+  await prisma.placementAttempt.createMany({
+    data: placementAttempts.map((a) => ({ ...a, userId: USER_ID, createdAt: d(a.createdAt) })),
   });
 
   await prisma.interviewQuestion.createMany({

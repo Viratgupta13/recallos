@@ -25,13 +25,18 @@ export default function RevisionSessionPage() {
   const [feedback, setFeedback] = useState<RecallAttempt | null>(null);
   const [loading, setLoading] = useState(true);
 
+  // Load questions once per session; the store's session object changes as
+  // answers come in, so depend on the id only.
+  const sessionId = currentSession?.id;
   useEffect(() => {
-    if (!currentSession) { navigate('/revision'); return; }
-    revisionService.getSessionQuestions(currentSession.id)
-      .then(qs => setSessionQuestions(qs as SessionQuestion[]))
-      .catch(() => navigate('/revision'))
-      .finally(() => setLoading(false));
-  }, []);
+    if (!sessionId) { navigate('/revision'); return; }
+    let cancelled = false;
+    revisionService.getSessionQuestions(sessionId)
+      .then(qs => { if (!cancelled) setSessionQuestions(qs as SessionQuestion[]); })
+      .catch(() => { if (!cancelled) navigate('/revision'); })
+      .finally(() => { if (!cancelled) setLoading(false); });
+    return () => { cancelled = true; };
+  }, [sessionId, navigate]);
 
   if (loading) return (
     <div className="revision-session-container" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}>

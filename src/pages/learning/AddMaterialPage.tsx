@@ -1,6 +1,6 @@
 import React, { useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { ArrowLeft, Sparkles, CheckCircle, FileUp } from 'lucide-react';
@@ -24,16 +24,13 @@ export default function AddMaterialPage() {
   const navigate = useNavigate();
   const [status, setStatus] = useState<Status>('idle');
   const [errorMsg, setErrorMsg] = useState('');
-  const [wordCount, setWordCount] = useState(0);
 
-  const { register, handleSubmit, watch, setValue, getValues, formState: { errors } } = useForm<FormData>({
+  const { register, handleSubmit, control, setValue, getValues, formState: { errors } } = useForm<FormData>({
     resolver: zodResolver(schema),
   });
 
-  const content = watch('content', '');
-  React.useEffect(() => {
-    setWordCount(content ? content.trim().split(/\s+/).filter(Boolean).length : 0);
-  }, [content]);
+  const content = useWatch({ control, name: 'content', defaultValue: '' });
+  const wordCount = content ? content.trim().split(/\s+/).filter(Boolean).length : 0;
 
   // PDF import: extract the text layer in the browser and drop it into Content,
   // then the normal "Save & Extract Topics" flow runs on it unchanged.

@@ -5,9 +5,10 @@ interface MemoryRingProps {
   size?: number;
   strokeWidth?: number;
   showLabel?: boolean;
+  caption?: string; // text under the percentage (default "Memory")
 }
 
-export function MemoryRing({ strength, size = 80, strokeWidth = 8, showLabel = true }: MemoryRingProps) {
+export function MemoryRing({ strength, size = 80, strokeWidth = 8, showLabel = true, caption = 'Memory' }: MemoryRingProps) {
   const radius = (size - strokeWidth) / 2;
   const circumference = 2 * Math.PI * radius;
   const offset = circumference - (strength / 100) * circumference;
@@ -20,7 +21,7 @@ export function MemoryRing({ strength, size = 80, strokeWidth = 8, showLabel = t
         width={size}
         height={size}
         className="memory-ring-svg"
-        aria-label={`Memory strength: ${strength}%`}
+        aria-label={`${caption}: ${strength}%`}
         role="img"
       >
         {/* Background track */}
@@ -61,7 +62,7 @@ export function MemoryRing({ strength, size = 80, strokeWidth = 8, showLabel = t
           </span>
           {size >= 80 && (
             <span style={{ fontSize: '0.625rem', color: 'var(--color-text-secondary)', marginTop: 2 }}>
-              Memory
+              {caption}
             </span>
           )}
         </div>

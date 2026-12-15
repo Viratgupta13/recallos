@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { prisma } from '../prisma.js';
 import { requireAuth, type AuthedRequest } from '../auth.js';
 import { riskFor } from '../lib/scheduler.js';
+import { isPlacementFlagActive } from '../lib/placement.js';
 
 export const forgettingRouter = Router();
 forgettingRouter.use(requireAuth);
@@ -15,7 +16,8 @@ forgettingRouter.get('/', async (req: AuthedRequest, res) => {
 
   const now = new Date();
   const assessments = states.map((s) => {
-    const { riskScore, riskLevel, recommendedAction } = riskFor(s.memoryStrength, s.nextReview, now);
+    const flagged = isPlacementFlagActive(s.placementFlaggedAt, now);
+    const { riskScore, riskLevel, recommendedAction } = riskFor(s.memoryStrength, s.nextReview, now, flagged);
     return {
       topicId: s.topicId,
       topicName: s.topic.name,
@@ -26,6 +28,7 @@ forgettingRouter.get('/', async (req: AuthedRequest, res) => {
       lastReviewed: new Date(s.lastReviewed).toISOString(),
       recallScore: s.confidence,
       recommendedAction,
+      flaggedByPlacement: flagged,
     };
   });
 

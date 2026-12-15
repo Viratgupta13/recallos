@@ -117,6 +117,7 @@ export interface RiskAssessment {
   memoryStrength: number;
   lastReviewed: string;
   recallScore: number;
+  flaggedByPlacement?: boolean;
 }
 
 export type RiskLevel = 'high' | 'medium' | 'low';
@@ -162,6 +163,7 @@ export interface TopicSummary {
   memoryStrength: number;
   riskLevel: RiskLevel;
   questionCount: number;
+  flaggedByPlacement?: boolean;
 }
 
 export interface PlacementTest {
@@ -174,7 +176,36 @@ export interface PlacementTest {
   difficulty: Difficulty;
   lastAttempted?: string;
   bestScore?: number;
+  attemptCount?: number;
   status: 'not-started' | 'in-progress' | 'completed';
+}
+
+// A placement question as served for taking a test (no answer key).
+export interface PlacementQuestion {
+  id: string;
+  subject: string;
+  questionText: string;
+  options: string[];
+}
+
+export interface PlacementReviewItem {
+  questionId: string;
+  questionText: string;
+  options: string[];
+  selectedIndex: number | null;
+  correctIndex: number;
+  isCorrect: boolean;
+  explanation: string;
+  subject: string;
+}
+
+export interface PlacementResult {
+  score: number;
+  correct: number;
+  total: number;
+  perSubject: { subject: string; correct: number; total: number }[];
+  review: PlacementReviewItem[];
+  weakTopics: { id: string; name: string; category: string; wrongCount: number }[];
 }
 
 export type PlacementCategory =
@@ -206,7 +237,8 @@ export interface ApiResponse<T> {
   success: boolean;
 }
 
-export interface ApiError {
+// Shape of an error response body. (The thrown error class is ApiError in services/api.ts.)
+export interface ApiErrorBody {
   message: string;
   code?: string;
   status?: number;

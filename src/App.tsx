@@ -22,6 +22,7 @@ const MemoryPage = lazy(() => import('@/pages/memory/MemoryPage'));
 const ForgettingRadarPage = lazy(() => import('@/pages/analytics/ForgettingRadarPage'));
 const KnowledgeHealthPage = lazy(() => import('@/pages/analytics/KnowledgeHealthPage'));
 const PlacementPage = lazy(() => import('@/pages/placement/PlacementPage'));
+const PlacementTestPage = lazy(() => import('@/pages/placement/PlacementTestPage'));
 const InterviewPage = lazy(() => import('@/pages/interview/InterviewPage'));
 const ProfilePage = lazy(() => import('@/pages/profile/ProfilePage'));
 const SettingsPage = lazy(() => import('@/pages/settings/SettingsPage'));
@@ -68,6 +69,7 @@ function App() {
           <Route path="/forgetting-radar" element={<ProtectedRoute><ForgettingRadarPage /></ProtectedRoute>} />
 
           <Route path="/placement" element={<ProtectedRoute><PlacementPage /></ProtectedRoute>} />
+          <Route path="/placement/:id" element={<ProtectedRoute><PlacementTestPage /></ProtectedRoute>} />
           <Route path="/interview" element={<ProtectedRoute><InterviewPage /></ProtectedRoute>} />
 
           <Route path="/profile" element={<ProtectedRoute><ProfilePage /></ProtectedRoute>} />

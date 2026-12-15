@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useAsyncData } from '@/lib/useAsyncData';
 import { BarChart3 } from 'lucide-react';
 import { AppShell } from '@/components/layout/AppShell';
 import { PageHeader } from '@/components/ui/PageHeader';
@@ -7,27 +7,15 @@ import { ProgressBar } from '@/components/ui/ProgressBar';
 import { StatCardSkeleton } from '@/components/ui/LoadingSkeleton';
 import { ErrorState } from '@/components/ui/ErrorState';
 import { analyticsService } from '@/services/analyticsService';
-import type { AnalyticsOverview } from '@/types';
 import {
   LineChart, Line, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip,
   ResponsiveContainer, Cell
 } from 'recharts';
 
 export default function KnowledgeHealthPage() {
-  const [data, setData] = useState<AnalyticsOverview | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
+  const { data, loading, error, reload } = useAsyncData(analyticsService.getOverview, 'Failed to load analytics.');
 
-  const load = async () => {
-    setLoading(true); setError('');
-    try { setData(await analyticsService.getOverview()); }
-    catch { setError('Failed to load analytics.'); }
-    finally { setLoading(false); }
-  };
-
-  useEffect(() => { void load(); }, []);
-
-  if (error) return <AppShell title="Knowledge Health"><ErrorState message={error} onRetry={load} /></AppShell>;
+  if (error) return <AppShell title="Knowledge Health"><ErrorState message={error} onRetry={reload} /></AppShell>;
 
   const barColors = ['#7C3AED', '#0D9488', '#F59E0B', '#10B981', '#3B82F6', '#EF4444'];
 

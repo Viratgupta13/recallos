@@ -8,7 +8,10 @@
     "start": "tsx src/index.ts",
     "seed": "tsx prisma/seed.ts",
     "db:push": "prisma db push --skip-generate && prisma generate",
-    "setup": "prisma generate && prisma db push && tsx prisma/seed.ts"
+    "setup": "prisma generate && prisma db push && tsx prisma/seed.ts",
+    "test": "tsx --test test/*.test.ts",
+    "typecheck": "tsc --noEmit",
+    "db:reset": "prisma db push --force-reset && tsx prisma/seed.ts"
   },
   "dependencies": {
     "@prisma/client": "^6.1.0",

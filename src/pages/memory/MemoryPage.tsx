@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useAsyncData } from '@/lib/useAsyncData';
 import { Brain } from 'lucide-react';
 import { AppShell } from '@/components/layout/AppShell';
 import { PageHeader } from '@/components/ui/PageHeader';
@@ -12,20 +12,10 @@ import type { MemoryState } from '@/types';
 import { formatRelativeDate, formatNextReview, capitalize } from '@/lib/utils';
 
 export default function MemoryPage() {
-  const [states, setStates] = useState<MemoryState[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
+  const { data: statesData, loading, error, reload } = useAsyncData(memoryService.getAll, 'Failed to load memory data.');
+  const states: MemoryState[] = statesData ?? [];
 
-  const load = async () => {
-    setLoading(true); setError('');
-    try { setStates(await memoryService.getAll()); }
-    catch { setError('Failed to load memory data.'); }
-    finally { setLoading(false); }
-  };
-
-  useEffect(() => { void load(); }, []);
-
-  if (error) return <AppShell title="Memory"><ErrorState message={error} onRetry={load} /></AppShell>;
+  if (error) return <AppShell title="Memory"><ErrorState message={error} onRetry={reload} /></AppShell>;
 
   return (
     <AppShell title="Memory" breadcrumb="Recall">

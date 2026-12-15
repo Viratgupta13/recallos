@@ -1,7 +1,6 @@
 import { Router } from 'express';
 import { prisma } from '../prisma.js';
 import { requireAuth, type AuthedRequest } from '../auth.js';
-import { riskFor } from '../lib/scheduler.js';
 
 export const analyticsRouter = Router();
 analyticsRouter.use(requireAuth);

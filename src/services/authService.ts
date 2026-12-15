@@ -1,5 +1,6 @@
 import type { User, LoginRequest, RegisterRequest, AuthTokens } from '@/types';
 import { mockUser } from '@/data/mockData';
+import { api } from './api';
 
 const USE_MOCK = !import.meta.env.VITE_API_BASE_URL;
 
@@ -17,16 +18,7 @@ export const authService = {
       }
       throw new Error('Invalid email or password');
     }
-    const res = await fetch(`${import.meta.env.VITE_API_BASE_URL}/auth/login`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(data),
-    });
-    if (!res.ok) {
-      const err = await res.json();
-      throw new Error(err.message || 'Login failed');
-    }
-    const json = await res.json() as { user: User; tokens: AuthTokens };
+    const json = await api.post<{ user: User; tokens: AuthTokens }>('/auth/login', data);
     return { user: json.user, token: json.tokens.accessToken };
   },
 
@@ -44,16 +36,7 @@ export const authService = {
       const token = 'mock-jwt-token-' + Date.now();
       return { user: newUser, token };
     }
-    const res = await fetch(`${import.meta.env.VITE_API_BASE_URL}/auth/register`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(data),
-    });
-    if (!res.ok) {
-      const err = await res.json();
-      throw new Error(err.message || 'Registration failed');
-    }
-    const json = await res.json() as { user: User; tokens: AuthTokens };
+    const json = await api.post<{ user: User; tokens: AuthTokens }>('/auth/register', data);
     return { user: json.user, token: json.tokens.accessToken };
   },
 
@@ -62,11 +45,8 @@ export const authService = {
       await delay(200);
       return;
     }
-    const token = localStorage.getItem('recall_access_token');
-    await fetch(`${import.meta.env.VITE_API_BASE_URL}/auth/logout`, {
-      method: 'POST',
-      headers: { Authorization: `Bearer ${token}` },
-    });
+    // Logging out locally must always work, even if the server call fails.
+    await api.post('/auth/logout').catch(() => undefined);
   },
 
   async getMe(): Promise<User> {
@@ -74,11 +54,6 @@ export const authService = {
       await delay(300);
       return mockUser;
     }
-    const token = localStorage.getItem('recall_access_token');
-    const res = await fetch(`${import.meta.env.VITE_API_BASE_URL}/auth/me`, {
-      headers: { Authorization: `Bearer ${token}` },
-    });
-    if (!res.ok) throw new Error('Failed to fetch user');
-    return res.json() as Promise<User>;
+    return api.get<User>('/auth/me');
   },
 };

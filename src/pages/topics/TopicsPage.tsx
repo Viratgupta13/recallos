@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
+import { useAsyncData } from '@/lib/useAsyncData';
 import { useNavigate } from 'react-router-dom';
 import { FolderOpen } from 'lucide-react';
 import { AppShell } from '@/components/layout/AppShell';
@@ -16,26 +17,14 @@ import type { Topic, MemoryState, RiskAssessment } from '@/types';
 
 const CATEGORIES = ['All', 'Computer Networks', 'OOP', 'DBMS', 'Operating Systems', 'DSA', 'React'];
 
+const loadTopicsPage = () => Promise.all([topicService.getAll(), memoryService.getAll(), forgettingService.getRadar()]);
+
 export default function TopicsPage() {
   const navigate = useNavigate();
-  const [topics, setTopics] = useState<Topic[]>([]);
-  const [memory, setMemory] = useState<MemoryState[]>([]);
-  const [risks, setRisks] = useState<RiskAssessment[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
+  const { data, loading, error, reload } = useAsyncData(loadTopicsPage, 'Failed to load topics.');
+  const [topics, memory, risks]: [Topic[], MemoryState[], RiskAssessment[]] = data ?? [[], [], []];
   const [search, setSearch] = useState('');
   const [category, setCategory] = useState('All');
-
-  const load = async () => {
-    setLoading(true); setError('');
-    try {
-      const [t, m, r] = await Promise.all([topicService.getAll(), memoryService.getAll(), forgettingService.getRadar()]);
-      setTopics(t); setMemory(m); setRisks(r);
-    } catch { setError('Failed to load topics.'); }
-    finally { setLoading(false); }
-  };
-
-  useEffect(() => { void load(); }, []);
 
   const getMemory = (topicId: string) => memory.find(m => m.topicId === topicId);
   const getRisk = (topicId: string) => risks.find(r => r.topicId === topicId);
@@ -46,7 +35,7 @@ export default function TopicsPage() {
     return ms && mc;
   });
 
-  if (error) return <AppShell title="Topics"><ErrorState message={error} onRetry={load} /></AppShell>;
+  if (error) return <AppShell title="Topics"><ErrorState message={error} onRetry={reload} /></AppShell>;
 
   return (
     <AppShell title="Topics" breadcrumb="Learn">

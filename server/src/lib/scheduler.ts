@@ -71,10 +71,16 @@ export interface RiskInfo {
   recommendedAction: string;
 }
 
+// Extra risk for a topic a recent placement (mock) test showed is weak.
+export const PLACEMENT_RISK_BOOST = 20;
+
 // Forgetting risk from current strength and how overdue the next review is.
-export function riskFor(memoryStrength: number, nextReview: Date, now = new Date()): RiskInfo {
+// `placementWeak` adds a boost so mock-test weaknesses rise to the top.
+export function riskFor(memoryStrength: number, nextReview: Date, now = new Date(), placementWeak = false): RiskInfo {
   const overdueDays = Math.max(0, (now.getTime() - new Date(nextReview).getTime()) / DAY_MS);
-  const riskScore = clamp((100 - memoryStrength) * 0.75 + Math.min(overdueDays, 14) * 2.5 * 0.7);
+  const riskScore = clamp(
+    (100 - memoryStrength) * 0.75 + Math.min(overdueDays, 14) * 2.5 * 0.7 + (placementWeak ? PLACEMENT_RISK_BOOST : 0)
+  );
 
   let riskLevel: RiskLevel;
   let recommendedAction: string;
@@ -88,6 +94,7 @@ export function riskFor(memoryStrength: number, nextReview: Date, now = new Date
     riskLevel = 'low';
     recommendedAction = 'Good retention — review as scheduled';
   }
+  if (placementWeak) recommendedAction = 'Weak in your last mock test — revise now';
   return { riskScore, riskLevel, recommendedAction };
 }
 

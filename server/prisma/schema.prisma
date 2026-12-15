@@ -29,6 +29,7 @@ model User {
   topics    Topic[]
   sessions  RevisionSession[]
   memory    MemoryState[]
+  placementAttempts PlacementAttempt[]
 }
 
 model LearningMaterial {
@@ -125,6 +126,9 @@ model MemoryState {
   intervalDays  Int      @default(0)
   lastReviewed  DateTime @default(now())
   nextReview    DateTime @default(now())
+  // Set when a placement (mock) test showed this topic is weak; cleared after a
+  // successful revision. Flagged topics jump to the top of the revision queue.
+  placementFlaggedAt DateTime?
 
   user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
   topic Topic @relation(fields: [topicId], references: [id], onDelete: Cascade)
@@ -140,10 +144,27 @@ model PlacementTest {
   questionCount Int
   duration      Int
   difficulty    String
-  lastAttempted DateTime?
-  bestScore     Int?
-  status        String   @default("not-started")
   order         Int      @default(0)
+
+  attempts PlacementAttempt[]
+}
+
+// One submitted placement test. Status / best score / last attempted on the
+// test list are derived per user from these rows.
+model PlacementAttempt {
+  id              String   @id @default(cuid())
+  userId          String
+  testId          String
+  score           Int
+  correct         Int
+  total           Int
+  answers         String   @default("{}")
+  weakTopicIds    String   @default("[]")
+  durationSeconds Int?
+  createdAt       DateTime @default(now())
+
+  user User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  test PlacementTest @relation(fields: [testId], references: [id], onDelete: Cascade)
 }
 
 model InterviewQuestion {

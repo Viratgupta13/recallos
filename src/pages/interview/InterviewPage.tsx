@@ -1,4 +1,5 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
+import { useAsyncData } from '@/lib/useAsyncData';
 import { MessageSquare } from 'lucide-react';
 import { AppShell } from '@/components/layout/AppShell';
 import { PageHeader } from '@/components/ui/PageHeader';
@@ -20,20 +21,10 @@ const STAGES: { value: InterviewStage; label: string; desc: string }[] = [
 const CATEGORIES = ['All', 'DSA', 'OOP', 'DBMS', 'OS', 'CN', 'Programming', 'System Design'];
 
 export default function InterviewPage() {
-  const [questions, setQuestions] = useState<InterviewQuestion[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
+  const { data: questionsData, loading, error, reload } = useAsyncData(interviewService.getQuestions, 'Failed to load interview questions.');
+  const questions: InterviewQuestion[] = questionsData ?? [];
   const [stage, setStage] = useState<InterviewStage | 'all'>('all');
   const [category, setCategory] = useState('All');
-
-  const load = async () => {
-    setLoading(true); setError('');
-    try { setQuestions(await interviewService.getQuestions()); }
-    catch { setError('Failed to load interview questions.'); }
-    finally { setLoading(false); }
-  };
-
-  useEffect(() => { void load(); }, []);
 
   const filtered = questions.filter(q => {
     const ms = stage === 'all' || q.stage === stage;
@@ -41,7 +32,7 @@ export default function InterviewPage() {
     return ms && mc;
   });
 
-  if (error) return <AppShell title="Interview Prep"><ErrorState message={error} onRetry={load} /></AppShell>;
+  if (error) return <AppShell title="Interview Prep"><ErrorState message={error} onRetry={reload} /></AppShell>;
 
   return (
     <AppShell title="Interview Preparation" breadcrumb="Preparation">

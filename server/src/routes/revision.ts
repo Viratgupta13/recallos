@@ -3,6 +3,7 @@ import { prisma } from '../prisma.js';
 import { requireAuth, type AuthedRequest } from '../auth.js';
 import { toSession, toTopic, toQuestion } from '../lib/serialize.js';
 import { riskFor } from '../lib/scheduler.js';
+import { isPlacementFlagActive } from '../lib/placement.js';
 
 export const revisionRouter = Router();
 revisionRouter.use(requireAuth);
@@ -20,7 +21,8 @@ async function dueTopicSummaries(userId: string) {
   const countFor = (topicId: string) => counts.find((c) => c.topicId === topicId)?._count._all ?? 0;
 
   const enriched = states.map((s) => {
-    const risk = riskFor(s.memoryStrength, s.nextReview, now);
+    const flagged = isPlacementFlagActive(s.placementFlaggedAt, now);
+    const risk = riskFor(s.memoryStrength, s.nextReview, now, flagged);
     return {
       id: s.topicId,
       name: s.topic.name,
@@ -30,9 +32,11 @@ async function dueTopicSummaries(userId: string) {
       riskScore: risk.riskScore,
       questionCount: countFor(s.topicId),
       due: new Date(s.nextReview).getTime() <= now.getTime(),
+      flaggedByPlacement: flagged,
     };
   });
-  enriched.sort((a, b) => b.riskScore - a.riskScore);
+  // Mock-test weaknesses first, then by forgetting risk.
+  enriched.sort((a, b) => Number(b.flaggedByPlacement) - Number(a.flaggedByPlacement) || b.riskScore - a.riskScore);
   return enriched;
 }
 
@@ -58,6 +62,7 @@ revisionRouter.get('/today', async (req: AuthedRequest, res) => {
     memoryStrength: t.memoryStrength,
     riskLevel: t.riskLevel,
     questionCount: t.questionCount,
+    flaggedByPlacement: t.flaggedByPlacement,
   });
 
   res.json({

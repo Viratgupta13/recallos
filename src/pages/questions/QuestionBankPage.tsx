@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
+import { useAsyncData } from '@/lib/useAsyncData';
 import { HelpCircle, X, Sparkles, CheckCircle, XCircle } from 'lucide-react';
 import { AppShell } from '@/components/layout/AppShell';
 import { PageHeader } from '@/components/ui/PageHeader';
@@ -15,11 +16,11 @@ import { getDifficultyColor, capitalize } from '@/lib/utils';
 const TYPES = ['All', 'conceptual', 'mcq', 'comparison', 'debugging', 'coding', 'explain-back'];
 const DIFFICULTIES = ['All', 'easy', 'medium', 'hard'];
 
+const loadQuestionBank = () => Promise.all([questionService.getAll(), topicService.getAll()]);
+
 export default function QuestionBankPage() {
-  const [questions, setQuestions] = useState<Question[]>([]);
-  const [topics, setTopics] = useState<Topic[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
+  const { data, loading, error, reload } = useAsyncData(loadQuestionBank, 'Failed to load questions.');
+  const [questions, topics]: [Question[], Topic[]] = data ?? [[], []];
   const [search, setSearch] = useState('');
   const [typeFilter, setTypeFilter] = useState('All');
   const [diffFilter, setDiffFilter] = useState('All');
@@ -43,16 +44,6 @@ export default function QuestionBankPage() {
     finally { setGrading(false); }
   };
 
-  const load = async () => {
-    setLoading(true); setError('');
-    try {
-      const [q, t] = await Promise.all([questionService.getAll(), topicService.getAll()]);
-      setQuestions(q); setTopics(t);
-    } catch { setError('Failed to load questions.'); }
-    finally { setLoading(false); }
-  };
-
-  useEffect(() => { void load(); }, []);
 
   const getTopicName = (id: string) => topics.find(t => t.id === id)?.name ?? id;
 
@@ -63,7 +54,7 @@ export default function QuestionBankPage() {
     return ms && mt && md;
   });
 
-  if (error) return <AppShell title="Question Bank"><ErrorState message={error} onRetry={load} /></AppShell>;
+  if (error) return <AppShell title="Question Bank"><ErrorState message={error} onRetry={reload} /></AppShell>;
 
   return (
     <AppShell title="Question Bank" breadcrumb="Learn">

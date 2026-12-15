@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useAsyncData } from '@/lib/useAsyncData';
 import { useNavigate } from 'react-router-dom';
 import {
   Activity, Brain, CalendarClock, Flame, BookOpen, Radar,
@@ -19,42 +19,25 @@ import { getGreeting, formatRelativeDate } from '@/lib/utils';
 import {
   LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer
 } from 'recharts';
+const loadDashboard = () => Promise.all([
+  analyticsService.getOverview(),
+  forgettingService.getRadar(),
+  materialService.getAll(),
+  revisionService.getToday(),
+]);
+
 export default function DashboardPage() {
   const { user } = useAuthStore();
   const navigate = useNavigate();
-  const [analytics, setAnalytics] = useState<AnalyticsOverview | null>(null);
-  const [risks, setRisks] = useState<RiskAssessment[]>([]);
-  const [materials, setMaterials] = useState<LearningMaterial[]>([]);
-  const [today, setToday] = useState<TodayRevision | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
-
-  const load = async () => {
-    setLoading(true);
-    setError('');
-    try {
-      const [a, r, m, t] = await Promise.all([
-        analyticsService.getOverview(),
-        forgettingService.getRadar(),
-        materialService.getAll(),
-        revisionService.getToday(),
-      ]);
-      setAnalytics(a);
-      setRisks(r.slice(0, 5));
-      setMaterials(m.slice(0, 4));
-      setToday(t);
-    } catch {
-      setError('Failed to load dashboard data.');
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  useEffect(() => { void load(); }, []);
+  const { data, loading, error, reload } = useAsyncData(loadDashboard, 'Failed to load dashboard data.');
+  const analytics: AnalyticsOverview | null = data?.[0] ?? null;
+  const risks: RiskAssessment[] = data?.[1].slice(0, 5) ?? [];
+  const materials: LearningMaterial[] = data?.[2].slice(0, 4) ?? [];
+  const today: TodayRevision | null = data?.[3] ?? null;
 
   if (error) return (
     <AppShell title="Dashboard">
-      <ErrorState message={error} onRetry={load} />
+      <ErrorState message={error} onRetry={reload} />
     </AppShell>
   );
 
@@ -71,12 +54,7 @@ export default function DashboardPage() {
       </div>
 
       {/* KPI Stats */}
-      <div style={{
-        display: 'grid',
-        gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))',
-        gap: 14,
-        marginBottom: 24,
-      }}>
+      <div className="dashboard-kpi-grid" style={{ marginBottom: 24 }}>
         {loading ? (
           Array.from({ length: 4 }).map((_, i) => <StatCardSkeleton key={i} />)
         ) : (

@@ -125,7 +125,14 @@ export function toMemory(m: any) {
   };
 }
 
-export function toPlacementTest(p: any) {
+export interface PlacementProgress {
+  bestScore: number;
+  lastAttempted: Date;
+  attemptCount: number;
+}
+
+// Status / best score are per user, so they come from that user's attempts.
+export function toPlacementTest(p: any, progress?: PlacementProgress) {
   return {
     id: p.id,
     title: p.title,
@@ -134,9 +141,23 @@ export function toPlacementTest(p: any) {
     questionCount: p.questionCount,
     duration: p.duration,
     difficulty: p.difficulty,
-    lastAttempted: iso(p.lastAttempted),
-    bestScore: p.bestScore ?? undefined,
-    status: p.status,
+    lastAttempted: iso(progress?.lastAttempted),
+    bestScore: progress?.bestScore,
+    attemptCount: progress?.attemptCount ?? 0,
+    status: progress ? 'completed' : 'not-started',
+  };
+}
+
+export function toPlacementAttempt(a: any) {
+  return {
+    id: a.id,
+    testId: a.testId,
+    score: a.score,
+    correct: a.correct,
+    total: a.total,
+    weakTopicIds: arr(a.weakTopicIds),
+    durationSeconds: a.durationSeconds ?? undefined,
+    createdAt: iso(a.createdAt)!,
   };
 }
 

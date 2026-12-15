@@ -46,7 +46,9 @@ recallRouter.post('/attempt', async (req: AuthedRequest, res) => {
   const mem = await prisma.memoryState.findFirst({ where: { userId: req.userId, topicId: resolvedTopicId } });
   if (mem) {
     const upd = applyReview(mem, grade.recallScore);
-    await prisma.memoryState.update({ where: { id: mem.id }, data: upd });
+    // A good recall clears a mock-test weakness flag.
+    const clearFlag = grade.recallScore >= 60 ? { placementFlaggedAt: null } : {};
+    await prisma.memoryState.update({ where: { id: mem.id }, data: { ...upd, ...clearFlag } });
   } else {
     const upd = applyReview(
       { memoryStrength: 50, confidence: 50, reviewCount: 0, easeFactor: 2.5, intervalDays: 0, lastReviewed: new Date() },

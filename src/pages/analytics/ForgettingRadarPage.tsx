@@ -1,4 +1,5 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
+import { useAsyncData } from '@/lib/useAsyncData';
 import { useNavigate } from 'react-router-dom';
 import { Radar, Play, AlertTriangle, Clock, CheckCircle, Calendar } from 'lucide-react';
 import { AppShell } from '@/components/layout/AppShell';
@@ -20,26 +21,16 @@ const RISK_ICONS: Record<RiskLevel, React.ReactNode> = {
 
 export default function ForgettingRadarPage() {
   const navigate = useNavigate();
-  const [assessments, setAssessments] = useState<RiskAssessment[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
+  const { data: assessmentsData, loading, error, reload } = useAsyncData(forgettingService.getRadar, 'Failed to load forgetting radar.');
+  const assessments: RiskAssessment[] = assessmentsData ?? [];
   const [filter, setFilter] = useState<RiskLevel | 'all'>('all');
-
-  const load = async () => {
-    setLoading(true); setError('');
-    try { setAssessments(await forgettingService.getRadar()); }
-    catch { setError('Failed to load forgetting radar.'); }
-    finally { setLoading(false); }
-  };
-
-  useEffect(() => { void load(); }, []);
 
   const filtered = filter === 'all' ? assessments : assessments.filter(a => a.riskLevel === filter);
   const highCount = assessments.filter(a => a.riskLevel === 'high').length;
   const medCount = assessments.filter(a => a.riskLevel === 'medium').length;
   const lowCount = assessments.filter(a => a.riskLevel === 'low').length;
 
-  if (error) return <AppShell title="Forgetting Radar"><ErrorState message={error} onRetry={load} /></AppShell>;
+  if (error) return <AppShell title="Forgetting Radar"><ErrorState message={error} onRetry={reload} /></AppShell>;
 
   return (
     <AppShell title="Forgetting Radar" breadcrumb="Analytics">

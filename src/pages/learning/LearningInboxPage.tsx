@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
+import { useAsyncData } from '@/lib/useAsyncData';
 import { useNavigate } from 'react-router-dom';
 import { Plus, BookOpen, Trash2, Eye, Edit, FileText } from 'lucide-react';
 import { AppShell } from '@/components/layout/AppShell';
@@ -15,21 +16,11 @@ const categories = ['All', 'Computer Networks', 'OOP', 'DBMS', 'Operating System
 
 export default function LearningInboxPage() {
   const navigate = useNavigate();
-  const [materials, setMaterials] = useState<LearningMaterial[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
+  const { data, loading, error, reload, setData } = useAsyncData(materialService.getAll, 'Failed to load materials.');
+  const materials: LearningMaterial[] = data ?? [];
   const [search, setSearch] = useState('');
   const [category, setCategory] = useState('All');
   const [deleting, setDeleting] = useState<string | null>(null);
-
-  const load = async () => {
-    setLoading(true); setError('');
-    try { setMaterials(await materialService.getAll()); }
-    catch { setError('Failed to load materials.'); }
-    finally { setLoading(false); }
-  };
-
-  useEffect(() => { void load(); }, []);
 
   const filtered = materials.filter(m => {
     const matchSearch = search === '' || m.title.toLowerCase().includes(search.toLowerCase()) || m.category.toLowerCase().includes(search.toLowerCase());
@@ -40,7 +31,7 @@ export default function LearningInboxPage() {
   const handleDelete = async (id: string) => {
     if (!confirm('Delete this material?')) return;
     setDeleting(id);
-    try { await materialService.delete(id); setMaterials(m => m.filter(x => x.id !== id)); }
+    try { await materialService.delete(id); setData(m => (m ?? []).filter(x => x.id !== id)); }
     catch { alert('Delete failed.'); }
     finally { setDeleting(null); }
   };
@@ -76,7 +67,7 @@ export default function LearningInboxPage() {
         </div>
       </div>
 
-      {error && <ErrorState message={error} onRetry={load} />}
+      {error && <ErrorState message={error} onRetry={reload} />}
 
       {loading ? (
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))', gap: 14 }}>
