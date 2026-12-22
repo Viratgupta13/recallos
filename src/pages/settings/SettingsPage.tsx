@@ -31,7 +31,7 @@ export default function SettingsPage() {
           <h3 style={{ fontWeight: 600, marginBottom: 16 }}>Appearance</h3>
           <div className="form-group">
             <label className="form-label">Theme</label>
-            <div style={{ display: 'flex', gap: 8 }}>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
               {(['light', 'dark', 'system'] as const).map(t => (
                 <button
                   key={t}

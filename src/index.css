@@ -322,6 +322,7 @@ h4 { font-size: 0.9375rem; font-weight: 600; line-height: 1.4; }
 
 /* ─── Page Layout ───────────────────────────────────────────────────────────── */
 .page-content {
+  min-width: 0;
   margin-left: var(--sidebar-width);
   min-height: 100vh;
   transition: margin-left 0.25s ease;
@@ -559,6 +560,11 @@ h4 { font-size: 0.9375rem; font-weight: 600; line-height: 1.4; }
     margin-left: 0 !important;
   }
 
+  /* The sidebar is off-canvas here, so every page needs the menu button. */
+  #mobile-menu-btn {
+    display: flex !important;
+  }
+
   .topbar {
     left: 0 !important;
   }
@@ -692,5 +698,5 @@ h4 { font-size: 0.9375rem; font-weight: 600; line-height: 1.4; }
   .dashboard-kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 480px) {
-  .dashboard-kpi-grid { grid-template-columns: 1fr; }
+  .dashboard-kpi-grid { grid-template-columns: minmax(0, 1fr); }
 }

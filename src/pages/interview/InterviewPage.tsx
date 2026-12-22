@@ -107,7 +107,7 @@ export default function InterviewPage() {
                   }}>
                     {i + 1}
                   </div>
-                  <div style={{ flex: 1 }}>
+                  <div style={{ flex: 1, minWidth: 0 }}>
                     <div style={{ display: 'flex', gap: 8, marginBottom: 8, flexWrap: 'wrap' }}>
                       <span style={{ fontSize: '0.7rem', fontWeight: 600, background: 'var(--color-secondary-soft)', color: 'var(--color-secondary)', padding: '2px 8px', borderRadius: 'var(--radius-full)' }}>
                         {q.category}

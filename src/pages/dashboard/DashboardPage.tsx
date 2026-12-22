@@ -94,7 +94,7 @@ export default function DashboardPage() {
       {/* Main grid: Challenge + Radar */}
       <div style={{
         display: 'grid',
-        gridTemplateColumns: '1fr 1fr',
+        gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1fr)',
         gap: 16,
         marginBottom: 24,
       }}
@@ -301,7 +301,7 @@ export default function DashboardPage() {
       </div>
 
       {/* Bottom grid: Recent Materials + Areas */}
-      <div style={{ display: 'grid', gridTemplateColumns: '1.5fr 1fr', gap: 16 }}
+      <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1.5fr) minmax(0, 1fr)', gap: 16 }}
         className="dashboard-bottom-grid">
 
         {/* Recently Learned */}
@@ -405,11 +405,8 @@ export default function DashboardPage() {
       {/* Responsive styles */}
       <style>{`
         @media (max-width: 900px) {
-          .dashboard-main-grid { grid-template-columns: 1fr !important; }
-          .dashboard-bottom-grid { grid-template-columns: 1fr !important; }
-        }
-        @media (max-width: 640px) {
-          #mobile-menu-btn { display: flex !important; }
+          .dashboard-main-grid { grid-template-columns: minmax(0, 1fr) !important; }
+          .dashboard-bottom-grid { grid-template-columns: minmax(0, 1fr) !important; }
         }
       `}</style>
     </AppShell>

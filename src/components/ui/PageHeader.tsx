@@ -24,7 +24,7 @@ export function PageHeader({ title, subtitle, actions }: PageHeaderProps) {
           <p style={{ color: 'var(--color-text-secondary)', fontSize: '0.875rem' }}>{subtitle}</p>
         )}
       </div>
-      {actions && <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexShrink: 0 }}>{actions}</div>}
+      {actions && <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>{actions}</div>}
     </div>
   );
 }

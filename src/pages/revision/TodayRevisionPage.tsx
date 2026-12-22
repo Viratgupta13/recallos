@@ -36,7 +36,7 @@ export default function TodayRevisionPage() {
       <PageHeader title="Today's Revision" subtitle="Your personalized revision plan for today, based on your memory state." />
 
       {loading ? (
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 14, marginBottom: 24 }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 180px), 1fr))', gap: 14, marginBottom: 24 }}>
           {Array.from({ length: 3 }).map((_, i) => <StatCardSkeleton key={i} />)}
         </div>
       ) : today && today.topicCount === 0 ? (
@@ -53,7 +53,7 @@ export default function TodayRevisionPage() {
       ) : today && (
         <>
           {/* Stats */}
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: 14, marginBottom: 24 }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 160px), 1fr))', gap: 14, marginBottom: 24 }}>
             {[
               { label: 'Topics', value: today.topicCount, icon: <CalendarClock size={18} /> },
               { label: 'Questions', value: today.questionCount, icon: <AlertTriangle size={18} /> },
@@ -95,8 +95,8 @@ export default function TodayRevisionPage() {
               <h3 style={{ fontWeight: 600, marginBottom: 14, fontSize: '0.9375rem' }}>Due Topics</h3>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
                 {today.dueTopics.map(t => (
-                  <div key={t.id} style={{ display: 'flex', alignItems: 'center', gap: 14, padding: '10px 12px', background: 'var(--color-surface-alt)', borderRadius: 'var(--radius-md)' }}>
-                    <div style={{ flex: 1 }}>
+                  <div key={t.id} style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '8px 14px', padding: '10px 12px', background: 'var(--color-surface-alt)', borderRadius: 'var(--radius-md)' }}>
+                    <div style={{ flex: '1 1 150px', minWidth: 0 }}>
                       <div style={{ fontWeight: 500, fontSize: '0.875rem', marginBottom: 2, display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
                         {t.name}
                         {t.flaggedByPlacement && (
@@ -127,8 +127,8 @@ export default function TodayRevisionPage() {
               </div>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
                 {today.atRiskTopics.map(t => (
-                  <div key={t.id} style={{ display: 'flex', alignItems: 'center', gap: 14, padding: '10px 12px', background: 'var(--color-danger-soft)', borderRadius: 'var(--radius-md)' }}>
-                    <div style={{ flex: 1 }}>
+                  <div key={t.id} style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '8px 14px', padding: '10px 12px', background: 'var(--color-danger-soft)', borderRadius: 'var(--radius-md)' }}>
+                    <div style={{ flex: '1 1 150px', minWidth: 0 }}>
                       <div style={{ fontWeight: 500, fontSize: '0.875rem', marginBottom: 2 }}>{t.name}</div>
                       <div style={{ fontSize: '0.75rem', color: 'var(--color-text-secondary)' }}>{t.category}</div>
                     </div>

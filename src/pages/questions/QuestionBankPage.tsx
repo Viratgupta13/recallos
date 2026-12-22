@@ -79,9 +79,9 @@ export default function QuestionBankPage() {
         </div>
       </div>
 
-      <div className="card animate-fade-in" style={{ overflow: 'hidden' }}>
+      <div className="card animate-fade-in" style={{ overflowX: 'auto' }}>
         {loading ? (
-          <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+          <table style={{ width: '100%', minWidth: 560, borderCollapse: 'collapse' }}>
             <thead>
               <tr style={{ background: 'var(--color-surface-alt)' }}>
                 {['Question', 'Topic', 'Type', 'Difficulty', ''].map(h => (
@@ -96,7 +96,7 @@ export default function QuestionBankPage() {
         ) : filtered.length === 0 ? (
           <EmptyState icon={<HelpCircle size={24} />} title="No questions found" description="Add learning materials to auto-generate questions." />
         ) : (
-          <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+          <table style={{ width: '100%', minWidth: 560, borderCollapse: 'collapse' }}>
             <thead>
               <tr style={{ background: 'var(--color-surface-alt)' }}>
                 {['Question', 'Topic', 'Type', 'Difficulty', ''].map(h => (

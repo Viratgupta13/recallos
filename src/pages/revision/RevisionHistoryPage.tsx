@@ -25,9 +25,9 @@ export default function RevisionHistoryPage() {
   return (
     <AppShell title="Revision History" breadcrumb="Recall">
       <PageHeader title="Revision History" subtitle="Your previous revision sessions and performance." />
-      <div className="card animate-fade-in" style={{ overflow: 'hidden' }}>
+      <div className="card animate-fade-in" style={{ overflowX: 'auto' }}>
         {loading ? (
-          <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+          <table style={{ width: '100%', minWidth: 560, borderCollapse: 'collapse' }}>
             <thead>
               <tr style={{ background: 'var(--color-surface-alt)' }}>
                 {['Date', 'Topics', 'Questions', 'Avg. Recall', 'Duration'].map(h => (
@@ -40,7 +40,7 @@ export default function RevisionHistoryPage() {
         ) : sessions.length === 0 ? (
           <EmptyState icon={<History size={24} />} title="No revision sessions yet" description="Complete your first revision session to see history here." />
         ) : (
-          <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+          <table style={{ width: '100%', minWidth: 560, borderCollapse: 'collapse' }}>
             <thead>
               <tr style={{ background: 'var(--color-surface-alt)' }}>
                 {['Date', 'Topics', 'Questions', 'Avg. Recall', 'Duration'].map(h => (

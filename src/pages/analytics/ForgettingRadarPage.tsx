@@ -102,7 +102,7 @@ export default function ForgettingRadarPage() {
                     {a.topicCategory} · Priority #{a.priority}
                   </div>
 
-                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: 12 }}>
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 140px), 1fr))', gap: 12 }}>
                     <div>
                       <div style={{ fontSize: '0.725rem', color: 'var(--color-text-muted)', marginBottom: 4 }}>Memory Strength</div>
                       <ProgressBar value={a.memoryStrength} height={6} />

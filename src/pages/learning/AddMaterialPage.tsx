@@ -194,7 +194,7 @@ export default function AddMaterialPage() {
               </div>
             )}
 
-            <div style={{ display: 'flex', gap: 10, marginTop: 20 }}>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, marginTop: 20 }}>
               <button
                 type="submit"
                 className="btn btn-primary"

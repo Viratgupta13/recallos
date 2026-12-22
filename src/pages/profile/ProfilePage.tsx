@@ -94,7 +94,7 @@ export default function ProfilePage() {
         {/* Theme */}
         <div className="card animate-fade-in" style={{ padding: 24 }}>
           <h3 style={{ fontWeight: 600, marginBottom: 16 }}>Theme Preference</h3>
-          <div style={{ display: 'flex', gap: 10 }}>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
             {(['light', 'dark', 'system'] as const).map(t => (
               <button
                 key={t}
