@@ -42,6 +42,7 @@ async function request<T>(
     throw new ApiError(res.status, errBody.message || 'Request failed', errBody.code);
   }
 
+  if (res.status === 204) return undefined as T; // e.g. DELETE: no body to parse
   return res.json() as Promise<T>;
 }
 

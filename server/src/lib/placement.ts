@@ -1,8 +1,9 @@
 // Placement (mock) test engine: question bank, scoring, and mapping wrong
 // answers onto the student's own topics so weak areas jump the revision queue.
 // Pure functions only — routes do the database work.
-import { readFileSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
+// The bank lives in /shared so the frontend's mock mode can use the same file.
+// Imported (not read from disk) so deployment bundles always include it.
+import bank from '../../../shared/placement-bank.json' with { type: 'json' };
 
 export interface BankQuestion {
   id: string;
@@ -16,15 +17,8 @@ export interface BankQuestion {
 
 export type Bank = Record<string, BankQuestion[]>;
 
-let cached: Bank | null = null;
-
-// The bank lives in /shared so the frontend's mock mode can use the same file.
 export function loadBank(): Bank {
-  if (!cached) {
-    const url = new URL('../../../shared/placement-bank.json', import.meta.url);
-    cached = JSON.parse(readFileSync(fileURLToPath(url), 'utf8')) as Bank;
-  }
-  return cached;
+  return bank;
 }
 
 // Answers as sent by the client: questionId -> chosen option index (or null).

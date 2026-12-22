@@ -3,6 +3,12 @@ import jwt from 'jsonwebtoken';
 
 const JWT_SECRET = process.env.JWT_SECRET || 'dev-secret';
 
+// Anyone who knows the secret can sign in as any user, so never run in production
+// on a default or guessable one.
+if (process.env.NODE_ENV === 'production' && JWT_SECRET.length < 32) {
+  throw new Error('JWT_SECRET must be set to at least 32 random characters in production');
+}
+
 // Express 5 types params as string | string[]; no route here uses wildcards.
 export interface AuthedRequest extends Request<Record<string, string>> {
   userId?: string;

@@ -2,11 +2,12 @@ import { Router } from 'express';
 import bcrypt from 'bcryptjs';
 import { prisma } from '../prisma.js';
 import { signToken, requireAuth, type AuthedRequest } from '../auth.js';
+import { loginLimiter, registerLimiter } from '../rateLimit.js';
 import { toUser } from '../lib/serialize.js';
 
 export const authRouter = Router();
 
-authRouter.post('/login', async (req, res) => {
+authRouter.post('/login', loginLimiter, async (req, res) => {
   const { email, password } = req.body ?? {};
   if (!email || !password) return res.status(400).json({ message: 'Email and password are required' });
 
@@ -20,7 +21,7 @@ authRouter.post('/login', async (req, res) => {
   res.json({ user: toUser(user), tokens: { accessToken: token } });
 });
 
-authRouter.post('/register', async (req, res) => {
+authRouter.post('/register', registerLimiter, async (req, res) => {
   const { name, email, password, confirmPassword } = req.body ?? {};
   if (!name || !email || !password) return res.status(400).json({ message: 'Name, email and password are required' });
   if (confirmPassword !== undefined && password !== confirmPassword)

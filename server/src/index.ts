@@ -14,8 +14,12 @@ import { placementRouter, interviewRouter } from './routes/placement.js';
 
 const app = express();
 const PORT = Number(process.env.PORT) || 4000;
+// Behind the host's proxy, take the visitor's IP from X-Forwarded-For.
+if (process.env.VERCEL) app.set('trust proxy', 1);
+
 const CORS_ORIGIN = process.env.CORS_ORIGIN || 'http://localhost:5173';
 
+app.disable('x-powered-by');
 app.use(cors({ origin: CORS_ORIGIN.split(',').map((s) => s.trim()) }));
 // Postgres text columns reject NUL characters, which text pasted or extracted from
 // PDFs can contain, so drop them from every incoming string.

@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import { prisma } from '../prisma.js';
+import { aiLimiter } from '../rateLimit.js';
 import { requireAuth, type AuthedRequest } from '../auth.js';
 import { toMaterial, toJson } from '../lib/serialize.js';
 import { generateWithGemini } from '../lib/extractAI.js';
@@ -68,7 +69,7 @@ materialsRouter.delete('/:id', async (req: AuthedRequest, res) => {
 // fallback), each with recall questions and a fresh memory state, so a brand-new
 // user's own notes feed the revision loop.
 // Idempotent: if topics already exist for this material, it just recounts.
-materialsRouter.post('/:id/extract-topics', async (req: AuthedRequest, res) => {
+materialsRouter.post('/:id/extract-topics', aiLimiter, async (req: AuthedRequest, res) => {
   const m = await prisma.learningMaterial.findFirst({ where: { id: req.params.id, userId: req.userId } });
   if (!m) return res.status(404).json({ message: 'Material not found' });
 

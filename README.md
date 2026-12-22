@@ -106,6 +106,18 @@ npm run lint && npm run build   # frontend lint + type-check + production build
 > Remove `.env.local` (or leave `VITE_API_BASE_URL` empty) to run the frontend on built-in
 > mock data, without the backend.
 
+## Deploy
+
+Two Vercel projects from this repo, plus a hosted PostgreSQL database (e.g. Neon).
+
+| Project | Root directory | Environment variables |
+| --- | --- | --- |
+| API | `server` | `DATABASE_URL` (pooled), `JWT_SECRET` (32+ random characters), `CORS_ORIGIN` (the web URL), optional `GEMINI_API_KEY` |
+| Web | repo root | `VITE_API_BASE_URL` (the API URL; without it the site runs on mock data) |
+
+Apply migrations with the direct (non-pooled) connection string before the first deploy and
+after each schema change: `cd server && DATABASE_URL="..." npm run db:deploy`.
+
 ## Project structure
 
 ```

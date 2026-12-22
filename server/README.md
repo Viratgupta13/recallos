@@ -40,7 +40,7 @@ Delete the root `.env.local` to make the frontend fall back to in-browser mock d
 ## Environment (`server/.env`)
 
 - `DATABASE_URL` — PostgreSQL connection string. On Neon use the direct (non-pooled) one
-- `JWT_SECRET` — token signing secret (change in production)
+- `JWT_SECRET` — token signing secret (production refuses to start below 32 characters)
 - `PORT` — API port (default 4000)
 - `CORS_ORIGIN` — comma-separated allowed origins (frontend dev URLs)
 

@@ -3,6 +3,7 @@ import { prisma } from '../prisma.js';
 import { requireAuth, type AuthedRequest } from '../auth.js';
 import { toAttempt } from '../lib/serialize.js';
 import { gradeWithGemini } from '../lib/gradeAI.js';
+import { aiLimiter } from '../rateLimit.js';
 import { applyReview } from '../lib/scheduler.js';
 
 export const recallRouter = Router();
@@ -10,7 +11,7 @@ recallRouter.use(requireAuth);
 
 // Grade a typed answer, store the attempt, and update the topic's memory state
 // via the spaced-repetition scheduler. Keeps the session's running average.
-recallRouter.post('/attempt', async (req: AuthedRequest, res) => {
+recallRouter.post('/attempt', aiLimiter, async (req: AuthedRequest, res) => {
   const { sessionId, questionId, userAnswer } = req.body ?? {};
   if (!questionId || userAnswer === undefined)
     return res.status(400).json({ message: 'questionId and userAnswer are required' });
