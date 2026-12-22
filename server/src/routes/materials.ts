@@ -11,7 +11,7 @@ materialsRouter.use(requireAuth);
 materialsRouter.get('/', async (req: AuthedRequest, res) => {
   const materials = await prisma.learningMaterial.findMany({
     where: { userId: req.userId },
-    orderBy: { createdAt: 'desc' },
+    orderBy: [{ createdAt: 'desc' }, { id: 'asc' }],
   });
   res.json(materials.map(toMaterial));
 });

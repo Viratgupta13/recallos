@@ -29,6 +29,6 @@ dist-ssr
 *.sln
 *.sw?
 
-# Database (SQLite dev files)
+# Old SQLite dev files
 *.db
 *.db-journal

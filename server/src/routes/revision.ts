@@ -12,7 +12,11 @@ const MAX_SESSION_QUESTIONS = 5;
 
 async function dueTopicSummaries(userId: string) {
   const now = new Date();
-  const states = await prisma.memoryState.findMany({ where: { userId }, include: { topic: true } });
+  const states = await prisma.memoryState.findMany({
+    where: { userId },
+    include: { topic: true },
+    orderBy: { topicId: 'asc' }, // stable order for equal risk scores
+  });
   const counts = await prisma.question.groupBy({
     by: ['topicId'],
     where: { topic: { userId } },
@@ -93,7 +97,7 @@ revisionRouter.post('/session', async (req: AuthedRequest, res) => {
   const topicIds = picked.map((t) => t.id);
   const questions = await prisma.question.findMany({
     where: { topicId: { in: topicIds } },
-    orderBy: { topicId: 'asc' },
+    orderBy: [{ topicId: 'asc' }, { id: 'asc' }],
   });
   const questionIds = questions.slice(0, MAX_SESSION_QUESTIONS).map((q) => q.id);
 

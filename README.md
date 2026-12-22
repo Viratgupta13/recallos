@@ -4,8 +4,8 @@ A placement-focused spaced-repetition learning app. It tracks how well you remem
 each topic, flags what you are about to forget, and quizzes you with active-recall
 questions — backed by a real API with an SM-2 spaced-repetition scheduler.
 
-> Status: in progress. The React frontend and a real Node/Express + SQLite backend run
-> end-to-end, including placement mock tests that feed weak topics back into revision.
+> Status: in progress. The React frontend and a real Node/Express + PostgreSQL backend
+> run end-to-end, including placement mock tests that feed weak topics back into revision.
 > Topic extraction, question generation and answer grading use Google Gemini when a key is
 > set and fall back to a classical NLP/ML layer (TF-IDF, cosine similarity, logistic
 > regression) otherwise. Not deployed yet.
@@ -40,13 +40,13 @@ questions — backed by a real API with an SM-2 spaced-repetition scheduler.
 **Frontend:** React 19, TypeScript, Vite, Tailwind CSS, React Router, Zustand,
 React Hook Form + Zod, Recharts, pdf.js.
 
-**Backend:** Node.js, Express, TypeScript, Prisma ORM, SQLite, JWT, bcrypt, optional
+**Backend:** Node.js, Express, TypeScript, Prisma ORM, PostgreSQL, JWT, bcrypt, optional
 Google Gemini. The SM-2 scheduler, placement engine and classical NLP/ML layer are
 hand-written (no ML libraries). Unit tests use Node's built-in test runner.
 
 **Testing:** Vitest + Testing Library (frontend), `node:test` (backend).
 
-**Planned:** Postgres and deployment.
+**Planned:** deployment.
 
 ## Classical NLP / ML layer
 
@@ -67,15 +67,16 @@ scores with `cd server && npm run model:report`.
 
 ## Run it locally
 
-Requires Node.js 18+.
+Requires Node.js 20.19+ and PostgreSQL (local, or a hosted one such as Neon).
 
 **1. Backend** (from `server/`):
 
 ```bash
 cd server
-cp .env.example .env
+createdb recallos       # or create a database on a hosted Postgres
+cp .env.example .env    # then set DATABASE_URL and JWT_SECRET
 npm install
-npm run setup   # generate Prisma client, create the DB, seed demo data
+npm run setup   # generate Prisma client, apply migrations, seed demo data
 npm run dev     # http://localhost:4000
 ```
 
@@ -97,7 +98,7 @@ grading. Without it everything still works with the classical NLP/ML layer.
 ```bash
 cd server && npm test           # 35 tests: NLP/ML layer, scheduler, placement engine
 cd server && npm run model:report  # risk-model weights + held-out accuracy
-cd server && npm run db:reset   # wipe and reseed the local database (dates move to today)
+cd server && npm run db:reset   # wipe ALL data in DATABASE_URL and reseed the demo
 npm test                        # 12 frontend tests (Vitest, mock mode)
 npm run lint && npm run build   # frontend lint + type-check + production build
 ```
@@ -113,7 +114,7 @@ server/     Express + Prisma API
   src/routes/     one router per domain (auth, materials, revision, recall, ...)
   src/lib/        graders, SM-2 scheduler, risk model, topic generator, placement engine
   src/lib/nlp/    stemmer, TF-IDF, subject profiles + mapping
-  prisma/         schema + seed
+  prisma/         schema, migrations, seed
   scripts/        model report
   test/           unit tests
 shared/     placement question bank (used by the API and the frontend mock mode)

@@ -3,7 +3,8 @@ import jwt from 'jsonwebtoken';
 
 const JWT_SECRET = process.env.JWT_SECRET || 'dev-secret';
 
-export interface AuthedRequest extends Request {
+// Express 5 types params as string | string[]; no route here uses wildcards.
+export interface AuthedRequest extends Request<Record<string, string>> {
   userId?: string;
 }
 

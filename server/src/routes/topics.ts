@@ -7,7 +7,7 @@ export const topicsRouter = Router();
 topicsRouter.use(requireAuth);
 
 topicsRouter.get('/', async (req: AuthedRequest, res) => {
-  const topics = await prisma.topic.findMany({ where: { userId: req.userId }, orderBy: { createdAt: 'asc' } });
+  const topics = await prisma.topic.findMany({ where: { userId: req.userId }, orderBy: [{ createdAt: 'asc' }, { id: 'asc' }] });
   res.json(topics.map(toTopic));
 });
 

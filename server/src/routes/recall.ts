@@ -11,14 +11,20 @@ recallRouter.use(requireAuth);
 // Grade a typed answer, store the attempt, and update the topic's memory state
 // via the spaced-repetition scheduler. Keeps the session's running average.
 recallRouter.post('/attempt', async (req: AuthedRequest, res) => {
-  const { sessionId, questionId, topicId, userAnswer } = req.body ?? {};
+  const { sessionId, questionId, userAnswer } = req.body ?? {};
   if (!questionId || userAnswer === undefined)
     return res.status(400).json({ message: 'questionId and userAnswer are required' });
 
-  const question = await prisma.question.findUnique({ where: { id: questionId } });
+  const question = await prisma.question.findFirst({
+    where: { id: String(questionId), topic: { userId: req.userId } },
+  });
   if (!question) return res.status(404).json({ message: 'Question not found' });
+  if (sessionId) {
+    const owned = await prisma.revisionSession.count({ where: { id: String(sessionId), userId: req.userId } });
+    if (!owned) return res.status(404).json({ message: 'Session not found' });
+  }
 
-  const resolvedTopicId = topicId || question.topicId;
+  const resolvedTopicId = question.topicId;
   const concepts: string[] = JSON.parse(question.concepts || '[]');
   // Hybrid grading: Gemini judges by meaning; falls back to the deterministic
   // keyword grader when no API key is set or the call fails.

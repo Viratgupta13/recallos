@@ -10,7 +10,7 @@ memoryRouter.get('/', async (req: AuthedRequest, res) => {
   const states = await prisma.memoryState.findMany({
     where: { userId: req.userId },
     include: { topic: true },
-    orderBy: { memoryStrength: 'asc' },
+    orderBy: [{ memoryStrength: 'asc' }, { topicId: 'asc' }],
   });
   res.json(states.map(toMemory));
 });

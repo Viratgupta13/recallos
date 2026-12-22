@@ -13,7 +13,7 @@ questionsRouter.get('/', async (req: AuthedRequest, res) => {
   const topicIds = userTopics.map((t) => t.id);
   const questions = await prisma.question.findMany({
     where: { topicId: topicId ? topicId : { in: topicIds } },
-    orderBy: { createdAt: 'asc' },
+    orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
   });
   res.json(questions.map(toQuestion));
 });

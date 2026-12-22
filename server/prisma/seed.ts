@@ -1,5 +1,6 @@
 // Seeds the RecallOS database with the demo dataset.
 // Demo login: aryan@example.com / password123
+import 'dotenv/config';
 import { PrismaClient } from '@prisma/client';
 import bcrypt from 'bcryptjs';
 import { readFileSync } from 'node:fs';
@@ -14,6 +15,7 @@ const SHIFT_MS = Date.now() - DEMO_TODAY;
 const d = (s: string) => new Date(new Date(s).getTime() + SHIFT_MS);
 
 const USER_ID = 'user-1';
+const DEMO_EMAIL = 'aryan@example.com';
 
 const materials = [
   { id: 'mat-1', title: 'TCP/IP Networking Fundamentals', category: 'Computer Networks', wordCount: 87, topicCount: 4, content: 'TCP/IP is the foundational protocol suite of the internet. TCP provides reliable, ordered, error-checked delivery using a three-way handshake (SYN, SYN-ACK, ACK). IP handles addressing and routing. Key concepts: flow control, congestion control, windowing, port numbers.', createdAt: '2026-09-10T10:00:00Z' },
@@ -117,6 +119,14 @@ const attempts = [
 ];
 
 async function main() {
+  // Seeding wipes every table, so refuse when real accounts exist.
+  const realUsers = await prisma.user.count({ where: { email: { not: DEMO_EMAIL } } });
+  if (realUsers > 0 && !process.argv.includes('--force')) {
+    throw new Error(
+      `Refusing to seed: ${realUsers} non-demo account(s) would be deleted. Run "npm run db:reset" to wipe anyway.`
+    );
+  }
+
   // Clean slate (order respects FK constraints).
   await prisma.recallAttempt.deleteMany();
   await prisma.revisionSession.deleteMany();

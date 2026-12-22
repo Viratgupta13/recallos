@@ -17,7 +17,11 @@ const PORT = Number(process.env.PORT) || 4000;
 const CORS_ORIGIN = process.env.CORS_ORIGIN || 'http://localhost:5173';
 
 app.use(cors({ origin: CORS_ORIGIN.split(',').map((s) => s.trim()) }));
-app.use(express.json({ limit: '1mb' }));
+// Postgres text columns reject NUL characters, which text pasted or extracted from
+// PDFs can contain, so drop them from every incoming string.
+const stripNul = (_key: string, value: unknown) =>
+  typeof value === 'string' ? value.replaceAll('\u0000', '') : value;
+app.use(express.json({ limit: '1mb', reviver: stripNul }));
 
 app.get('/health', (_req, res) => res.json({ ok: true, service: 'recallos-api' }));
 
@@ -33,7 +37,8 @@ app.use('/forgetting-radar', forgettingRouter);
 app.use('/placement', placementRouter);
 app.use('/interview', interviewRouter);
 
-// 404 + error handlers.
+// 404 + error handlers. Express 5 forwards rejected async handlers here, so a
+// database error returns a 500 instead of crashing the process.
 app.use((_req, res) => res.status(404).json({ message: 'Not found' }));
 app.use((err: any, _req: express.Request, res: express.Response, _next: express.NextFunction) => {
   console.error(err);

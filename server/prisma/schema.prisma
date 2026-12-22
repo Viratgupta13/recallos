@@ -1,14 +1,14 @@
-// RecallOS database schema (SQLite + Prisma).
-// SQLite has no scalar-list type, so string arrays (keywords, concepts,
-// relatedTopics, options, topicIds, ...) are stored as JSON strings and
-// (de)serialized in src/lib/serialize.ts.
+// RecallOS database schema (PostgreSQL + Prisma).
+// String arrays (keywords, concepts, relatedTopics, options, topicIds, ...) are
+// stored as JSON strings and (de)serialized in src/lib/serialize.ts.
+// After changing this file run `npm run db:migrate -- --name <what-changed>`.
 
 generator client {
   provider = "prisma-client-js"
 }
 
 datasource db {
-  provider = "sqlite"
+  provider = "postgresql"
   url      = env("DATABASE_URL")
 }
 
@@ -25,10 +25,10 @@ model User {
   createdAt              DateTime @default(now())
   updatedAt              DateTime @updatedAt
 
-  materials LearningMaterial[]
-  topics    Topic[]
-  sessions  RevisionSession[]
-  memory    MemoryState[]
+  materials         LearningMaterial[]
+  topics            Topic[]
+  sessions          RevisionSession[]
+  memory            MemoryState[]
   placementAttempts PlacementAttempt[]
 }
 
@@ -47,6 +47,8 @@ model LearningMaterial {
   user      User       @relation(fields: [userId], references: [id], onDelete: Cascade)
   topics    Topic[]
   questions Question[]
+
+  @@index([userId, createdAt])
 }
 
 model Topic {
@@ -66,6 +68,9 @@ model Topic {
   material  LearningMaterial @relation(fields: [sourceMaterialId], references: [id], onDelete: Cascade)
   questions Question[]
   memory    MemoryState[]
+
+  @@index([userId])
+  @@index([sourceMaterialId])
 }
 
 model Question {
@@ -82,21 +87,26 @@ model Question {
 
   topic    Topic            @relation(fields: [topicId], references: [id], onDelete: Cascade)
   material LearningMaterial @relation(fields: [materialId], references: [id], onDelete: Cascade)
+
+  @@index([topicId])
+  @@index([materialId])
 }
 
 model RevisionSession {
-  id                String    @id @default(cuid())
-  userId            String
-  topicIds          String    @default("[]")
-  questionIds       String    @default("[]")
-  startedAt         DateTime  @default(now())
-  completedAt       DateTime?
-  averageRecall     Float     @default(0)
-  questionsCompleted Int      @default(0)
-  durationMinutes   Int?
+  id                 String    @id @default(cuid())
+  userId             String
+  topicIds           String    @default("[]")
+  questionIds        String    @default("[]")
+  startedAt          DateTime  @default(now())
+  completedAt        DateTime?
+  averageRecall      Float     @default(0)
+  questionsCompleted Int       @default(0)
+  durationMinutes    Int?
 
   user     User            @relation(fields: [userId], references: [id], onDelete: Cascade)
   attempts RecallAttempt[]
+
+  @@index([userId, startedAt])
 }
 
 model RecallAttempt {
@@ -112,20 +122,22 @@ model RecallAttempt {
   createdAt          DateTime @default(now())
 
   session RevisionSession? @relation(fields: [sessionId], references: [id], onDelete: SetNull)
+
+  @@index([sessionId])
 }
 
 model MemoryState {
-  id            String   @id @default(cuid())
-  userId        String
-  topicId       String
-  memoryStrength Int     @default(50)
-  confidence    Int      @default(50)
-  difficulty    String   @default("medium")
-  reviewCount   Int      @default(0)
-  easeFactor    Float    @default(2.5)
-  intervalDays  Int      @default(0)
-  lastReviewed  DateTime @default(now())
-  nextReview    DateTime @default(now())
+  id                 String    @id @default(cuid())
+  userId             String
+  topicId            String
+  memoryStrength     Int       @default(50)
+  confidence         Int       @default(50)
+  difficulty         String    @default("medium")
+  reviewCount        Int       @default(0)
+  easeFactor         Float     @default(2.5)
+  intervalDays       Int       @default(0)
+  lastReviewed       DateTime  @default(now())
+  nextReview         DateTime  @default(now())
   // Set when a placement (mock) test showed this topic is weak; cleared after a
   // successful revision. Flagged topics jump to the top of the revision queue.
   placementFlaggedAt DateTime?
@@ -134,17 +146,18 @@ model MemoryState {
   topic Topic @relation(fields: [topicId], references: [id], onDelete: Cascade)
 
   @@unique([userId, topicId])
+  @@index([topicId])
 }
 
 model PlacementTest {
-  id            String   @id @default(cuid())
+  id            String @id @default(cuid())
   title         String
   category      String
   subCategory   String
   questionCount Int
   duration      Int
   difficulty    String
-  order         Int      @default(0)
+  order         Int    @default(0)
 
   attempts PlacementAttempt[]
 }
@@ -165,6 +178,9 @@ model PlacementAttempt {
 
   user User          @relation(fields: [userId], references: [id], onDelete: Cascade)
   test PlacementTest @relation(fields: [testId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+  @@index([testId])
 }
 
 model InterviewQuestion {
