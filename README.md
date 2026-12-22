@@ -4,11 +4,12 @@ A placement-focused spaced-repetition learning app. It tracks how well you remem
 each topic, flags what you are about to forget, and quizzes you with active-recall
 questions — backed by a real API with an SM-2 spaced-repetition scheduler.
 
-> Status: in progress. The React frontend and a real Node/Express + PostgreSQL backend
-> run end-to-end, including placement mock tests that feed weak topics back into revision.
+**Live:** https://recallos-self.vercel.app (demo login: `aryan@example.com` / `password123`)
+
+> The React frontend, Express API and PostgreSQL database are deployed on Vercel and Neon.
 > Topic extraction, question generation and answer grading use Google Gemini when a key is
 > set and fall back to a classical NLP/ML layer (TF-IDF, cosine similarity, logistic
-> regression) otherwise. Not deployed yet.
+> regression) otherwise.
 
 ## Features
 
@@ -46,7 +47,7 @@ hand-written (no ML libraries). Unit tests use Node's built-in test runner.
 
 **Testing:** Vitest + Testing Library (frontend), `node:test` (backend).
 
-**Planned:** deployment.
+**Hosting:** Vercel (web + API) and Neon (PostgreSQL).
 
 ## Classical NLP / ML layer
 

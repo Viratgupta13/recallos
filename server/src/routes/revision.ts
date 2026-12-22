@@ -97,8 +97,10 @@ revisionRouter.post('/session', async (req: AuthedRequest, res) => {
   const topicIds = picked.map((t) => t.id);
   const questions = await prisma.question.findMany({
     where: { topicId: { in: topicIds } },
-    orderBy: [{ topicId: 'asc' }, { id: 'asc' }],
+    orderBy: { id: 'asc' },
   });
+  // Ask in the plan's order, so mock-test weaknesses and high-risk topics come first.
+  questions.sort((a, b) => topicIds.indexOf(a.topicId) - topicIds.indexOf(b.topicId));
   const questionIds = questions.slice(0, MAX_SESSION_QUESTIONS).map((q) => q.id);
 
   const session = await prisma.revisionSession.create({
