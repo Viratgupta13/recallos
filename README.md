@@ -6,6 +6,10 @@ questions — backed by a real API with an SM-2 spaced-repetition scheduler.
 
 **Live:** https://recallos-self.vercel.app (demo login: `aryan@example.com` / `password123`)
 
+[![Watch the RecallOS video (56 seconds, with sound)](docs/video-cover.jpg)](https://cdn.jsdelivr.net/gh/Viratgupta13/recallos@main/docs/video.mp4)
+
+*Click to watch: RecallOS in 56 seconds, with sound.*
+
 > The React frontend, Express API and PostgreSQL database are deployed on Vercel and Neon.
 > Topic extraction, question generation and answer grading use Google Gemini when a key is
 > set and fall back to a classical NLP/ML layer (TF-IDF, cosine similarity, logistic
